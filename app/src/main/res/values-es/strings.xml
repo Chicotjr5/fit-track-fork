@@ -537,4 +537,53 @@
     <string name="workoutDurationPrecisionToSeconds">Precisión de la duración en segundos</string>
     <string name="askForCommentSummary">Pedir que se introduzca un comentario al detener el registro</string>
     <string name="askForComment">Pedir un comentario</string>
+
+    <!-- Navegación inferior -->
+    <string name="navWorkouts">Entrenamientos</string>
+    <string name="navMap">Mapa</string>
+    <string name="navCalendar">Calendario</string>
+    <string name="navStatistics">Estadísticas</string>
+
+    <!-- Estadísticas renovadas -->
+    <string name="statsSummaryTitle">Resumen</string>
+    <string name="statsNoWorkoutsInPeriod">No hay entrenamientos en este periodo</string>
+    <string name="statsModeSum">Suma</string>
+    <string name="statsModeAverage">Media</string>
+    <string name="statsModeSpeed">Velocidad</string>
+    <string name="statsModePace">Ritmo</string>
+    <string name="statsAllPeriod">Todo</string>
+    <string name="statsSessionsCount">%d sesiones</string>
+
+    <!-- Calendario -->
+    <string name="calendarTitle">Calendario</string>
+    <string name="calendarToday">Hoy</string>
+    <string name="calendarNoSession">Sin sesión</string>
+    <string name="calendarShort">Corta (&lt;%d min)</string>
+    <string name="calendarMedium">Media (%1$d–%2$d min)</string>
+    <string name="calendarLong">Larga (&gt;%d min)</string>
+    <string name="calendarViewOnMap">Ver en mapa</string>
+    <string name="calendarSessionsCount">%d sesiones</string>
+    <string name="calendarMonthlySummary">%1$d sesiones · %2$s</string>
+    <string name="calendarNoWorkoutsMonth">Sin entrenamientos este mes</string>
+    <string name="preferencesCategoryCalendar">Calendario</string>
+    <string name="prefCalendarShortMaxTitle">Límite de sesión corta</string>
+    <string name="prefCalendarMediumMaxTitle">Límite de sesión media</string>
+    <string name="prefMinutesSummary">%d min</string>
+
+    <!-- Mapa general -->
+    <string name="globalMapTitle">Mapa</string>
+    <string name="mapFitAll">Centrar zona</string>
+    <string name="mapShowAll">Mostrar todas</string>
+    <string name="mapAllMonths">Todos los meses</string>
+    <string name="mapAllSports">Todos los deportes</string>
+    <string name="mapRoutesHeader">Rutas en el mapa</string>
+    <string name="mapRoutesSelected">%d rutas seleccionadas</string>
+    <string name="mapNoGpsWorkoutsTitle">Sin rutas GPS todavía</string>
+    <string name="mapNoGpsWorkoutsDesc">Registra o importa un entrenamiento con GPS para ver tus rutas en el mapa.</string>
+    <string name="mapMissingGpsNotice">%d entrenamientos sin GPS ocultos</string>
+    <string name="mapViewDetails">Ver detalle</string>
+    <string name="mapLoadingRoutes">Cargando rutas…</string>
+    <string name="mapMaxSpeed">Vel. máx.</string>
+    <string name="mapAvgSpeed">Vel. media</string>
+    <string name="mapCloseSelection">Cerrar selección</string>
 </resources>
