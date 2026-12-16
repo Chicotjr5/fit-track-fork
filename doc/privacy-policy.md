@@ -29,6 +29,7 @@ Private information is **never** shared without your explicit action:
 
 1. **Map Tiles (OpenStreetMap):** When viewing online maps (workout detail map or global multi-route map), map tiles are fetched directly from OpenStreetMap tile servers, which receive standard HTTP request metadata (such as your IP address). Offline Mapsforge `.map` files can also be used without network access. Refer to the [OpenStreetMap Foundation Privacy Policy](https://wiki.osmfoundation.org/wiki/Privacy_Policy).
 2. **Optional GPX Trace Upload to OpenStreetMap:** Only if you explicitly choose to authenticate via OAuth 2.0 and upload a workout trace to OpenStreetMap will that GPX route be sent to OpenStreetMap. Fit-Track_Fork allows selecting `"private"` visibility and trimming the start/end of routes to protect home locations.
+3. **Optional User-Configured Auto-Export (HTTP POST / Local Directory) & Pebble Smartwatch IPC:** If you manually configure an HTTP POST export URL in Backup/Export Settings (e.g., to your own self-hosted server), workout GPX or backup files will be sent exclusively to the URL you configured. If a Pebble companion app is installed on your device, live workout metrics may be shared locally on-device with your Pebble watch during active workouts.
 
 ## Data Retention and Deletion
 

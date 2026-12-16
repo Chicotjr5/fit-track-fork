@@ -57,31 +57,12 @@ internal fun rememberGpxExportState(data: WorkoutData): GpxExportState {
     var loading by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
 
-    val permissionLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestMultiplePermissions()
-    ) { results ->
-        if (results.values.all { it }) runExport(
+    fun export() {
+        runExport(
             data, context, scope,
             onLoading = { loading = it },
             onError = { errorMessage = it },
         )
-    }
-
-    fun export() {
-        if (PermissionUtils.checkStoragePermissions(context)) {
-            runExport(
-                data, context, scope,
-                onLoading = { loading = it },
-                onError = { errorMessage = it },
-            )
-        } else {
-            permissionLauncher.launch(
-                arrayOf(
-                    Manifest.permission.READ_EXTERNAL_STORAGE,
-                    Manifest.permission.WRITE_EXTERNAL_STORAGE,
-                )
-            )
-        }
     }
 
     if (loading) {

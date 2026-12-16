@@ -585,4 +585,8 @@
     <string name="mapMaxSpeed">Vel. máx.</string>
     <string name="mapAvgSpeed">Vel. media</string>
     <string name="mapCloseSelection">Cerrar selección</string>
+
+    <!-- Prominent disclosure for Google Play Background Location compliance -->
+    <string name="backgroundLocationDisclosureTitle">Acceso a la ubicación en segundo plano</string>
+    <string name="backgroundLocationDisclosureMessage">Fit-Track_Fork recopila datos de ubicación para permitir la detección automática de entrenamientos y el registro de rutas GPS incluso cuando la aplicación está cerrada o no está en uso. Los datos de ubicación se guardan localmente en tu dispositivo.</string>
 </resources>

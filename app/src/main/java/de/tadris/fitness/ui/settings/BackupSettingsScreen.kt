@@ -154,17 +154,6 @@ fun BackupSettingsScreen(
         uri?.let { startImportTask(it, replace = false) }
     }
 
-    val permissionLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestMultiplePermissions()
-    ) { /* handled by hasPermission check on next interaction */ }
-
-    fun hasPermission() = PermissionUtils.checkStoragePermissions(context, true)
-    fun requestPermissions() {
-        permissionLauncher.launch(
-            arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE, Manifest.permission.WRITE_EXTERNAL_STORAGE)
-        )
-    }
-
     Scaffold(
         topBar = {
             TopAppBar(
@@ -183,20 +172,14 @@ fun BackupSettingsScreen(
                 ClickableSettingsItem(
                     title = stringResource(R.string.importBackup),
                     supporting = stringResource(R.string.importBackupSummary),
-                    onClick = {
-                        if (hasPermission()) showImportChoiceDialog = true
-                        else requestPermissions()
-                    },
+                    onClick = { showImportChoiceDialog = true },
                 )
             }
             item {
                 ClickableSettingsItem(
                     title = stringResource(R.string.exportData),
                     supporting = stringResource(R.string.exportDataSummary),
-                    onClick = {
-                        if (hasPermission()) showExportConfirmDialog = true
-                        else requestPermissions()
-                    },
+                    onClick = { showExportConfirmDialog = true },
                 )
             }
             item {

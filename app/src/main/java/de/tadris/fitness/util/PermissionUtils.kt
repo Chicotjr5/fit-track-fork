@@ -28,17 +28,7 @@ import androidx.core.app.ActivityCompat
 object PermissionUtils {
 
     @JvmStatic
-    fun checkStoragePermissions(context: Context, alsoWritePermission: Boolean = true) =
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S_V2) {
-            // does not need storage permission anymore (scoped storage)
-            true
-        } else {
-            checkPermission(context, Manifest.permission.READ_EXTERNAL_STORAGE)
-                    && (!alsoWritePermission || checkPermission(
-                context,
-                Manifest.permission.WRITE_EXTERNAL_STORAGE
-            ))
-        }
+    fun checkStoragePermissions(context: Context, alsoWritePermission: Boolean = true) = true
 
     @JvmStatic
     fun checkPermission(context: Context, permission: String) =

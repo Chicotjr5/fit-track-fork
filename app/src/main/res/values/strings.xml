@@ -729,4 +729,8 @@
     <string name="mapMaxSpeed">Max speed</string>
     <string name="mapAvgSpeed">Avg speed</string>
     <string name="mapCloseSelection">Close selection</string>
+
+    <!-- Prominent disclosure for Google Play Background Location compliance -->
+    <string name="backgroundLocationDisclosureTitle">Background location access</string>
+    <string name="backgroundLocationDisclosureMessage">Fit-Track_Fork collects location data to enable automatic workout detection and GPS route recording even when the app is closed or not in use. Location data is stored locally on your device.</string>
 </resources>

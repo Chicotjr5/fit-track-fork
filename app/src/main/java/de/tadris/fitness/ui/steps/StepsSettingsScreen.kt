@@ -81,6 +81,7 @@ fun StepsSettingsScreen(
     var showPermissionDeniedDialog by remember { mutableStateOf(false) }
     var showLocationPermissionDeniedDialog by remember { mutableStateOf(false) }
     var showBackgroundLocationDeniedDialog by remember { mutableStateOf(false) }
+    var showBackgroundLocationDisclosureDialog by remember { mutableStateOf(false) }
     var showGoalDialog by remember { mutableStateOf(false) }
 
     val backgroundLocationPermissionLauncher = rememberLauncherForActivityResult(
@@ -105,7 +106,7 @@ fun StepsSettingsScreen(
                     Manifest.permission.ACCESS_BACKGROUND_LOCATION
                 ) != PackageManager.PERMISSION_GRANTED
             ) {
-                backgroundLocationPermissionLauncher.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
+                showBackgroundLocationDisclosureDialog = true
             } else {
                 vm.setAutoStartRecordingEnabled(true)
             }
@@ -127,7 +128,7 @@ fun StepsSettingsScreen(
                 arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
             )
 
-            !hasBackground -> backgroundLocationPermissionLauncher.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
+            !hasBackground -> showBackgroundLocationDisclosureDialog = true
             else -> vm.setAutoStartRecordingEnabled(true)
         }
     }
@@ -223,6 +224,29 @@ fun StepsSettingsScreen(
             },
             dismissButton = {
                 TextButton(onClick = { showLocationPermissionDeniedDialog = false }) {
+                    Text(stringResource(R.string.cancel))
+                }
+            },
+        )
+    }
+
+    if (showBackgroundLocationDisclosureDialog) {
+        AlertDialog(
+            onDismissRequest = { showBackgroundLocationDisclosureDialog = false },
+            title = { Text(stringResource(R.string.backgroundLocationDisclosureTitle)) },
+            text = { Text(stringResource(R.string.backgroundLocationDisclosureMessage)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    showBackgroundLocationDisclosureDialog = false
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                        backgroundLocationPermissionLauncher.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
+                    }
+                }) {
+                    Text(stringResource(R.string.okay))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showBackgroundLocationDisclosureDialog = false }) {
                     Text(stringResource(R.string.cancel))
                 }
             },

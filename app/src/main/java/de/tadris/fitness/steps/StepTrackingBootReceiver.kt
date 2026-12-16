@@ -19,9 +19,12 @@
 
 package de.tadris.fitness.steps
 
+import android.Manifest
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import androidx.core.content.ContextCompat
 import de.tadris.fitness.Instance
 
@@ -33,6 +36,15 @@ class StepTrackingBootReceiver : BroadcastReceiver() {
 
         val prefs = Instance.getInstance(context).userPreferences
         if (!prefs.stepTrackingEnabled) return
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
+            ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.ACTIVITY_RECOGNITION
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            return
+        }
 
         ContextCompat.startForegroundService(
             context,
