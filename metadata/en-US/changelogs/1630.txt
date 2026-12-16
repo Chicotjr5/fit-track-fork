@@ -1,7 +1,6 @@
-- Use map recoloring in the dark theme
-- Readded speed diagram to the edit start/end screen
-- Announce auto start delay at decreasing intervals instead of every second
-- Use a wheel picker for the auto start delay selection
-- 17 individual bugfixes
-
-please see the project repository on Codeberg for a full list of changes
+Initial Fit-Track_Fork release (based on FitoTrack 16.3):
+- Added bottom navigation bar (Workouts, Map, Calendar, Statistics)
+- Added Global Multi-Route Map with sport/month filters and RDP track simplification
+- Added Monthly Workout Calendar with configurable duration thresholds
+- Renovated Statistics & History screens
+- Isolated package ID, blue launcher icon, and custom OpenStreetMap OAuth2 callback

@@ -66,6 +66,8 @@ fun AboutScreen(
     val urlWeblate = stringResource(R.string.urlWeblate)
     val emailAuthor = stringResource(R.string.emailAuthor)
     val urlAuthor = stringResource(R.string.urlAuthor)
+    val upstreamAuthorName = stringResource(R.string.upstreamAuthorName)
+    val urlUpstreamRepository = stringResource(R.string.urlUpstreamRepository)
     val contributors = stringArrayResource(R.array.contributors)
 
     fun openUrl(url: String) {
@@ -160,6 +162,13 @@ fun AboutScreen(
                     title = stringResource(R.string.authorName),
                     icon = { Icon(painterResource(R.drawable.ic_person), contentDescription = null) },
                     onClick = { openUrl(urlAuthor) },
+                )
+            }
+            item {
+                ClickableSettingsItem(
+                    title = upstreamAuthorName,
+                    icon = { Icon(painterResource(R.drawable.ic_code), contentDescription = null) },
+                    onClick = { openUrl(urlUpstreamRepository) },
                 )
             }
             item { SettingsCategory(stringResource(R.string.aboutContributors)) }

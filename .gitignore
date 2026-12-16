@@ -13,7 +13,10 @@
 # idea
 *.iml
 
-# gradle
+# gradle & signing
 local.properties
+keystore.properties
+*.jks
+*.keystore
 
 /gradle/gradle-daemon-jvm.properties

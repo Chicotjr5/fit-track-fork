@@ -122,8 +122,12 @@
                 <data android:mimeType="application/*" />
             </intent-filter>
         </activity>
-        <activity android:name=".ui.settings.DownloadMapsActivity" />
-        <activity android:name=".ui.ShareFileActivity" />
+        <activity
+            android:name=".ui.settings.DownloadMapsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.ShareFileActivity"
+            android:exported="false" />
 
         <activity
             android:name=".util.osm.OAuthAuthentication"
@@ -137,7 +141,7 @@
 
                 <data
                     android:host="callback"
-                    android:scheme="auth" />
+                    android:scheme="${osmRedirectScheme}" />
             </intent-filter>
         </activity>
         <provider
@@ -152,9 +156,11 @@
 
         <service
             android:name=".recording.RecorderService"
+            android:exported="false"
             android:foregroundServiceType="location|health" />
         <service
             android:name=".steps.StepTrackingService"
+            android:exported="false"
             android:foregroundServiceType="health" />
         <receiver
             android:name=".steps.StepTrackingBootReceiver"

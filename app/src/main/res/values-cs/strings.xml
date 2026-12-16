@@ -18,7 +18,6 @@
   ~     along with this program.  If not, see <http://www.gnu.org/licenses/>.
   --><resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="gps">GPS</string>
-    <string name="app_name">FitoTrack</string>
     <string name="resumeWorkoutConfirmation">Pokračovat v tomto cvičení? Bude přidána pauza od okamžiku zastavení cvičení.</string>
     <string name="prefShowOnLockScreenSummary">Zobrazit obrazovku nahrávání, i když je zařízení zamčené</string>
     <string name="prefShowOnLockScreenTitle">Zobrazit na zamykací obrazovce</string>

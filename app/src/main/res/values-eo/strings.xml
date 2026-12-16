@@ -81,7 +81,6 @@
         <item quantity="one">paŝo</item>
         <item quantity="other">paŝoj</item>
     </plurals>
-    <string name="app_name">FitoTrack</string>
     <string name="stop">stopi</string>
     <string name="delete">forigi</string>
     <string name="exporting">eksportante</string>

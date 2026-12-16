@@ -1,4 +1,4 @@
-FitoTrack is een mobiele app voor het opnemen en bekijken van trainingen. Voor zowel voor hardlopen, fietsen als wandelen toont FitoTrack belangrijke informatie met gedetailleerde grafieken en statistieken. Dit is een open source app zonder advertenties.
+Fit-Track_Fork is een mobiele app voor het opnemen en bekijken van trainingen. Voor zowel voor hardlopen, fietsen als wandelen toont Fit-Track_Fork belangrijke informatie met gedetailleerde grafieken en statistieken. Dit is een open source app zonder advertenties.
 
 Eigenschappen:
 * Trainingen opnemen. Kies het type sport die je wilt vastleggen en start met hardlopen, fietsen of wandelen. Je kunt de algemene informatie zien onder de kaart op het opnamescherm.

@@ -1,0 +1,6 @@
+Lanzamiento inicial de Fit-Track_Fork (basado en FitoTrack 16.3):
+- Barra de navegación inferior (Entrenamientos, Mapa, Calendario, Estadísticas)
+- Mapa global multirruta con filtros por deporte/mes y simplificación RDP
+- Calendario mensual con niveles de duración configurables
+- Pantallas de estadísticas e historial renovadas
+- Identificador de paquete independiente, icono azul y OAuth2 de OpenStreetMap aislado

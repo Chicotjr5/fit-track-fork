@@ -1,4 +1,4 @@
-FitoTrack je mobilní aplikace pro záznam a prohlížení vašich cvičení. Ať už běháte, jezdíte na kole nebo chodíte na túry, FitoTrack vám vždy zobrazí nejdůležitější informace s podrobnými grafy a statistikami. Je open-source a kompletně bez reklam.
+Fit-Track_Fork je mobilní aplikace pro záznam a prohlížení vašich cvičení. Ať už běháte, jezdíte na kole nebo chodíte na túry, Fit-Track_Fork vám vždy zobrazí nejdůležitější informace s podrobnými grafy a statistikami. Je open-source a kompletně bez reklam.
 
 Funkce:
 * Záznam cvičení. Vyberte si typ sportu, který chcete zaznamenat a jednoduše začněte běhat, jezdit nebo dělat cokoli jiného. Obecné informace uvidíte přímo pod mapou na obrazovce záznamu.

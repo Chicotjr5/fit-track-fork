@@ -1,1 +1,1 @@
-Un rastreador de fitness orientado a la privacidad
+Registra entrenamientos con mapa global, calendario y estadísticas privadas

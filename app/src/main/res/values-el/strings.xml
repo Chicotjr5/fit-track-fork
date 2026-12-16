@@ -183,7 +183,6 @@
     <string name="exporting">εξαγωγή</string>
     <string name="delete">διαγραφή</string>
     <string name="stop">τερματισμός</string>
-    <string name="app_name">FitoTrack</string>
     <string name="workoutNumber">Αριθμός προπονήσεων</string>
     <string name="workout_statistics">Στατιστικές Προπονήσεων</string>
     <string name="pref_energy_unit">Μονάδα ενέργειας</string>

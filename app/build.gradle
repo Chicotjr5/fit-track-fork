@@ -32,19 +32,63 @@ allprojects {
     }
 }
 
+def keystoreProperties = new Properties()
+def localKeystoreProps = rootProject.file('keystore.properties')
+def externalKeystoreProps = rootProject.file('../keystore/keystore.properties')
+if (localKeystoreProps.exists()) {
+    localKeystoreProps.withInputStream { keystoreProperties.load(it) }
+} else if (externalKeystoreProps.exists()) {
+    externalKeystoreProps.withInputStream { keystoreProperties.load(it) }
+}
+def releaseStoreFilePath = keystoreProperties.getProperty('storeFile') ?: System.getenv('KEYSTORE_FILE')
+def releaseStorePassword = keystoreProperties.getProperty('storePassword') ?: System.getenv('KEYSTORE_PASSWORD')
+def releaseKeyAlias = keystoreProperties.getProperty('keyAlias') ?: System.getenv('KEY_ALIAS')
+def releaseKeyPassword = keystoreProperties.getProperty('keyPassword') ?: System.getenv('KEY_PASSWORD')
+def hasReleaseSigning = releaseStoreFilePath && file(releaseStoreFilePath).exists() && releaseStorePassword && releaseKeyAlias && releaseKeyPassword
+
+def osmRedirectScheme = (project.findProperty('OSM_REDIRECT_SCHEME') ?: System.getenv('OSM_REDIRECT_SCHEME') ?: 'fittrackfork').toString().trim()
+def osmClientId = (project.findProperty('OSM_CLIENT_ID') ?: System.getenv('OSM_CLIENT_ID') ?: '').toString().trim()
+def osmClientSecret = (project.findProperty('OSM_CLIENT_SECRET') ?: System.getenv('OSM_CLIENT_SECRET') ?: '').toString().trim()
+def escapeBuildConfig = { String val -> val.replace('\\', '\\\\').replace('"', '\\"') }
+
 android {
     namespace 'de.tadris.fitness'
     defaultConfig {
-        applicationId "de.tadris.fitness"
+        applicationId "io.github.chicotjr5.fittrack.fork"
         minSdkVersion 26
         compileSdk 37
         targetSdkVersion 37
         versionCode 1630
         versionName "16.3"
         testInstrumentationRunner "android.support.test.runner.AndroidJUnitRunner"
+        manifestPlaceholders = [osmRedirectScheme: osmRedirectScheme]
+        buildConfigField "String", "OSM_CLIENT_ID", "\"${escapeBuildConfig(osmClientId)}\""
+        buildConfigField "String", "OSM_CLIENT_SECRET", "\"${escapeBuildConfig(osmClientSecret)}\""
+        buildConfigField "String", "OSM_REDIRECT_URI", "\"${escapeBuildConfig(osmRedirectScheme)}://callback\""
+    }
+    dependenciesInfo {
+        // Required by F-Droid & reproducible builds to omit Google's encrypted dependency block
+        includeInApk = false
+        includeInBundle = false
+    }
+    signingConfigs {
+        if (hasReleaseSigning) {
+            release {
+                storeFile file(releaseStoreFilePath)
+                storePassword releaseStorePassword
+                keyAlias releaseKeyAlias
+                keyPassword releaseKeyPassword
+                enableV1Signing true
+                enableV2Signing true
+                enableV3Signing true
+            }
+        }
     }
     buildTypes {
         release {
+            if (hasReleaseSigning) {
+                signingConfig signingConfigs.release
+            }
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'

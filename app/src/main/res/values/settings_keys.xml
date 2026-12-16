@@ -166,15 +166,17 @@
         <item>joule</item>
     </string-array>
 
-    <string name="urlRepository" translatable="false">https://codeberg.org/jannis/FitoTrack</string>
-    <string name="urlChangelog" translatable="false">https://codeberg.org/jannis/FitoTrack/releases</string>
-    <string name="urlBugReport" translatable="false">https://codeberg.org/jannis/FitoTrack/issues</string>
-    <string name="urlCopyrightNotices" translatable="false">https://codeberg.org/jannis/FitoTrack/src/branch/master/NOTICE.md</string>
-    <string name="urlWeblate" translatable="false">https://hosted.weblate.org/engage/fitotrack/</string>
-    <string name="urlPrivacy" translatable="false">https://codeberg.org/jannis/FitoTrack/src/branch/master/doc/privacy-policy.md</string>
-    <string name="authorName" translatable="false">Jannis Scheibe</string>
-    <string name="urlAuthor" translatable="false">https://codeberg.org/jannis</string>
-    <string name="emailAuthor" translatable="false">jannis@tadris.de</string>
+    <string name="urlRepository" translatable="false">https://github.com/Chicotjr5/Fit-Track_Fork</string>
+    <string name="urlChangelog" translatable="false">https://github.com/Chicotjr5/Fit-Track_Fork/releases</string>
+    <string name="urlBugReport" translatable="false">https://github.com/Chicotjr5/Fit-Track_Fork/issues</string>
+    <string name="urlCopyrightNotices" translatable="false">https://github.com/Chicotjr5/Fit-Track_Fork/blob/fork/fit-track-fork/NOTICE.md</string>
+    <string name="urlWeblate" translatable="false">https://github.com/Chicotjr5/Fit-Track_Fork</string>
+    <string name="urlPrivacy" translatable="false">https://github.com/Chicotjr5/Fit-Track_Fork/blob/fork/fit-track-fork/doc/privacy-policy.md</string>
+    <string name="authorName" translatable="false">Chicotjr5 (Fork Maintainer)</string>
+    <string name="urlAuthor" translatable="false">https://github.com/Chicotjr5</string>
+    <string name="emailAuthor" translatable="false">marchm3@proton.me</string>
+    <string name="upstreamAuthorName" translatable="false">Jannis Scheibe (Original FitoTrack Author)</string>
+    <string name="urlUpstreamRepository" translatable="false">https://codeberg.org/jannis/FitoTrack</string>
 
     <string name="urlDownloadMaps" translatable="false">https://ftp-stud.hs-esslingen.de/pub/Mirrors/download.mapsforge.org/maps/v5/</string>
 

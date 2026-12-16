@@ -289,7 +289,6 @@
     <string name="timeMinutePlural">分鐘</string>
     <string name="timeMinuteSingular">分鐘</string>
     <string name="loadingFile">載入文件中</string>
-    <string name="app_name">FitoTrack</string>
     <string name="workoutTime">時間</string>
     <string name="and">和</string>
     <string name="finished">完成</string>

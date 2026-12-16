@@ -1,4 +1,4 @@
-FitoTrack é unha app para móbiles que grava e permite visualizar os teus adestramentos. Sexa para correr, ir en bici ou camiñar, FitoTrack móstrache a información relevante, con gráficos detallados e estatísticas. É de código aberto e sen publicidade ningunha.
+Fit-Track_Fork é unha app para móbiles que grava e permite visualizar os teus adestramentos. Sexa para correr, ir en bici ou camiñar, Fit-Track_Fork móstrache a información relevante, con gráficos detallados e estatísticas. É de código aberto e sen publicidade ningunha.
 
 Características:
 * Gravar os adestramentos. Elixe o tipo de deporte que queres rexistrar e simplemente comeza a correr, camiñar ou ir en bici (por exemplo). Podes ver a información xeral xusto debaixo do mapa na pantalla de gravación.

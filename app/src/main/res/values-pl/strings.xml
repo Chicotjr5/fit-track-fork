@@ -34,7 +34,6 @@
     <string name="exporting">Eksportowanie</string>
     <string name="delete">Usuń</string>
     <string name="stop">Zatrzymaj</string>
-    <string name="app_name">FitoTrack</string>
     <string name="pref_voice_announcements_summary">Skonfiguruj komunikaty głosowe, które będą Cię informować podczas treningu</string>
     <string name="announcementWorkoutActions">Akcje treningu (wstrzymanie, wznowienie itd.)</string>
     <string name="announcementGPSStatus">Status GPS</string>

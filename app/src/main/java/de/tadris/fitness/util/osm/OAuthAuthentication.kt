@@ -31,6 +31,8 @@ import androidx.lifecycle.lifecycleScope
 import com.github.scribejava.core.builder.ScopeBuilder
 import com.github.scribejava.core.builder.ServiceBuilder
 import com.github.scribejava.core.builder.api.DefaultApi20
+import com.github.scribejava.core.oauth.OAuth20Service
+import de.tadris.fitness.BuildConfig
 import de.tadris.fitness.R
 import de.tadris.fitness.ui.FitoTrackActivity
 import kotlinx.coroutines.delay
@@ -51,15 +53,20 @@ class OAuthAuthentication : FitoTrackActivity() {
 
     lateinit var preferences : SharedPreferences
 
-    val oauthService = ServiceBuilder("kZKYrve0YEyWUZBykoG4cJGGPCWE0hn0nd0hsjjrVig")
-        .apiSecret("7ru8t1mBY77zzmZ7SiGGzek-JOdM7sHtXg9UmDkvxaE")
-        .defaultScope(
-            ScopeBuilder()
-                .withScope("read_gpx")
-                .withScope("write_gpx")
-        )
-        .callback("auth://callback")
-        .build(OsmApi)
+    private val isOAuthConfigured: Boolean
+        get() = BuildConfig.OSM_CLIENT_ID.isNotBlank() && BuildConfig.OSM_CLIENT_SECRET.isNotBlank()
+
+    private val oauthService: OAuth20Service by lazy {
+        ServiceBuilder(BuildConfig.OSM_CLIENT_ID)
+            .apiSecret(BuildConfig.OSM_CLIENT_SECRET)
+            .defaultScope(
+                ScopeBuilder()
+                    .withScope("read_gpx")
+                    .withScope("write_gpx")
+            )
+            .callback(BuildConfig.OSM_REDIRECT_URI)
+            .build(OsmApi)
+    }
 
     interface Listener {
         fun authenticationFailed()
@@ -69,6 +76,17 @@ class OAuthAuthentication : FitoTrackActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         preferences = this.getSharedPreferences("osm_oauth", MODE_PRIVATE)
+
+        if (!isOAuthConfigured) {
+            Toast.makeText(
+                this,
+                "OpenStreetMap OAuth2 is not configured in this build (set OSM_CLIENT_ID in gradle.properties).",
+                Toast.LENGTH_LONG
+            ).show()
+            setResult(RESULT_CANCELED)
+            finishAndReset()
+            return
+        }
 
         val token = preferences.getString("accessToken", null)
         if (token == null) {
@@ -106,7 +124,8 @@ class OAuthAuthentication : FitoTrackActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        if (intent.data == null) {
+        setIntent(intent)
+        if (!isOAuthConfigured || intent.data == null) {
             setResult(RESULT_CANCELED)
             finishAndReset()
         } else {

@@ -1,4 +1,4 @@
-FitoTrack er en mobil app til at logge og se din træning. Om du løber, cykler eller hiker, vil FitoTrack vise dig de vigtigste informationer, med detaljerede charts og statistikker. Det er Open Source og helt reklame-fri.
+Fit-Track_Fork er en mobil app til at logge og se din træning. Om du løber, cykler eller hiker, vil Fit-Track_Fork vise dig de vigtigste informationer, med detaljerede charts og statistikker. Det er Open Source og helt reklame-fri.
 
 Features:
 * Track træning. Vælg typen af træning du vil tracke og så bare start med f.eks. at løbe, cykle eller hike. Du kan se generel information lige under kortet på tracking skærmen.

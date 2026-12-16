@@ -42,7 +42,6 @@
     <string name="exporting">Mengekspor</string>
     <string name="delete">Hapus</string>
     <string name="stop">Berhenti</string>
-    <string name="app_name">FitoTrack</string>
     <plurals name="workoutJump">
         <item quantity="other">Melompat</item>
     </plurals>

@@ -70,7 +70,7 @@ public class GpxExporter implements IWorkoutExporter {
         ArrayList<Track> tracks = new ArrayList<>();
         tracks.add(track);
         Metadata meta = new Metadata(workout.getSafeComment(), workout.getComment(), getDateTime(workout.getStart()));
-        return new Gpx("1.1", "FitoTrack", meta, tracks);
+        return new Gpx("1.1", "Fit-Track_Fork", meta, tracks);
     }
 
     private Track getTrackFromWorkout(WorkoutData data, int number) {
@@ -80,7 +80,7 @@ public class GpxExporter implements IWorkoutExporter {
         track.setName(workout.getComment());
         track.setCmt(workout.getComment());
         track.setDesc(workout.getComment());
-        track.setSrc("FitoTrack");
+        track.setSrc("Fit-Track_Fork");
         track.setType(workout.getWorkoutTypeId());
 
         TrackSegment segment = new TrackSegment();

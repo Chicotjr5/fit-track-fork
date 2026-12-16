@@ -1,1 +1,1 @@
-A privacy oriented fitness tracker
+Privacy-focused workout tracker with global map, calendar, and detailed stats

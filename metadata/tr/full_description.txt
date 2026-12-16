@@ -1,4 +1,4 @@
-FitoTrack, egzersizlerinizin günlüğünü kaydetmek ve görüntülemek için bir mobil uygulamadır. İster koşuyor, ister bisiklete biniyor veya yürüyüş yapıyor olun, FitoTrack size en önemli bilgileri ayrıntılı çizelgeler ve istatistiklerle gösterecektir. Açık kaynaklıdır ve tamamen reklamsızdır.
+Fit-Track_Fork, egzersizlerinizin günlüğünü kaydetmek ve görüntülemek için bir mobil uygulamadır. İster koşuyor, ister bisiklete biniyor veya yürüyüş yapıyor olun, Fit-Track_Fork size en önemli bilgileri ayrıntılı çizelgeler ve istatistiklerle gösterecektir. Açık kaynaklıdır ve tamamen reklamsızdır.
 
 Özellikleri:
 * Egzersizleri takip edin. Takip etmek istediğiniz spor türünü seçin ve örneğin koşmaya, bisiklete binmeye veya yürüyüşe başlayın. Genel bilgileri takip ekranında haritanın hemen altında görebilirsiniz.

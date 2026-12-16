@@ -240,7 +240,6 @@
     <string name="exporting">Eksporterer</string>
     <string name="delete">Slett</string>
     <string name="stop">Stopp</string>
-    <string name="app_name">FitoTrack</string>
     <string name="trackerWaitingMessage">Venter på å starte treningsøkt</string>
     <string name="recordingPermissionNotGrantedTitle">Tilganger ikke innvilget</string>
     <string name="savedSuccessfully">Lagret</string>

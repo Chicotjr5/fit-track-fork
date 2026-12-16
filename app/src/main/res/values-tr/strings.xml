@@ -275,7 +275,6 @@
     <string name="errorGpxExportFailed">GPX dışa aktarma başarısız oldu.</string>
     <string name="error">Hata</string>
     <string name="delete">Sil</string>
-    <string name="app_name">FitoTrack</string>
     <string name="resumeWorkoutConfirmation">Bu egzersize devam edilsin mi? Egzersizin durdurulduğu zamandan bir duraklama eklenecektir.</string>
     <string name="prefShowOnLockScreenSummary">Aygıt kilitli olsa bile egzersiz bilgilerini göster.</string>
     <string name="prefShowOnLockScreenTitle">Kilit ekranında görünür</string>

@@ -1,44 +1,43 @@
-# Privacy Policy
+# Privacy Policy — Fit-Track_Fork
 
 ## Introduction
 
-This policy explains what data the Android app "FitoTrack" stores and how it is used.
+This policy explains what data the Android application **Fit-Track_Fork** (`io.github.chicotjr5.fittrack.fork`) stores and how it is used. Fit-Track_Fork is an independent open-source fork of [FitoTrack](https://codeberg.org/jannis/FitoTrack) (originally created by Jannis Scheibe), distributed under the GNU General Public License v3.0 (GPLv3).
 
-## Collected information
+## Data Collection & Storage (100% Local)
 
-As the creator/maintainer of FitoTrack I, Jannis Scheibe, DO NOT COLLECT ANY PERSONAL DATA.
+As the maintainer of Fit-Track_Fork, **Chicotjr5 (`marchm3@proton.me`) DOES NOT COLLECT, TRANSMIT, OR SELL ANY PERSONAL DATA**. There are no analytics SDKs, no trackers, no advertisements, and no developer-operated servers.
 
-FitoTrack saves all settings and workout related data on the device. This includes:
+Fit-Track_Fork stores all settings and workout-related data **exclusively locally on your device**:
 
-- settings
-- GPS samples recorded during the workout
-- aggregated workout data
-- interval sets
+- App preferences and workout calendar thresholds
+- Precise and background GPS route samples recorded during active workouts
+- Heart-rate / cadence samples from optional Bluetooth Low Energy (BLE) sensors paired by you
+- Step counts and physical activity recognition data (when optional step tracking is enabled)
+- Aggregated workout statistics and interval sets
 
-## How the data is used
+## Permissions & Prominent Disclosure
 
-The data is used to record your workouts and display statistics after your workouts.
+- **Location (`ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`, `ACCESS_BACKGROUND_LOCATION`) & Foreground Service (`location` / `health`):** Used solely while you actively record an outdoor workout so your GPS route continues to be logged accurately when your screen is off or another app is in front. Location data stays on your device unless you manually export a file or initiate an OpenStreetMap GPX upload.
+- **Physical Activity (`ACTIVITY_RECOGNITION`):** Used optionally to count steps and detect automatic workout pauses locally on your device.
+- **Bluetooth (`BLUETOOTH_SCAN` with `neverForLocation`, `BLUETOOTH_CONNECT`):** Used optionally to read heart-rate or cadence data from your own BLE fitness sensors.
+- **Notifications (`POST_NOTIFICATIONS`):** Required by Android to display the active workout recording notification while the foreground service is running.
 
-Please also view the [Permissions-Statement](https://codeberg.org/jannis/FitoTrack/wiki/Permissions) that explains why FitoTrack needs the permissions it requests.
+## Optional Third-Party Services Initiated by the User
 
-## What data is shared
+Private information is **never** shared without your explicit action:
 
-Private information is NEVER shared without your explicit consent.
+1. **Map Tiles (OpenStreetMap):** When viewing online maps (workout detail map or global multi-route map), map tiles are fetched directly from OpenStreetMap tile servers, which receive standard HTTP request metadata (such as your IP address). Offline Mapsforge `.map` files can also be used without network access. Refer to the [OpenStreetMap Foundation Privacy Policy](https://wiki.osmfoundation.org/wiki/Privacy_Policy).
+2. **Optional GPX Trace Upload to OpenStreetMap:** Only if you explicitly choose to authenticate via OAuth 2.0 and upload a workout trace to OpenStreetMap will that GPX route be sent to OpenStreetMap. Fit-Track_Fork allows selecting `"private"` visibility and trimming the start/end of routes to protect home locations.
 
-If you choose to upload your workouts as GPS-traces to [OpenStreetMap](https://www.openstreetmap.org/) in order to improve the map quality the workout route will be transferred to the OpenStreetMap Foundation so please refer to their [Privacy Policy](https://wiki.osmfoundation.org/wiki/Privacy_Policy) to learn more about how the data is used.
-FitoTrack gives the option to protect your routes so they are publicly not linked to your account by choosing the visibility option "private".
-Further FitoTrack is able to cut the start and finish of your uploaded route to hide the location where you started (e.g. your home location).
+## Data Retention and Deletion
 
-## Data retention and deletion
+Because Fit-Track_Fork operates without user accounts or external servers, all data remains exclusively on your device under your full control:
 
-FitoTrack does not transmit or store any user data on external servers. All data (settings, GPS samples, workout statistics) is stored exclusively on your device and remains there until you uninstall the app or delete it manually within the app.
+- You can delete individual workouts at any time inside the app.
+- You can erase all data permanently by clearing storage in Android Settings or uninstalling Fit-Track_Fork.
 
-Since FitoTrack stores all data locally on your device, you are in full control of your data at all times. You can delete individual workouts within the app, or remove all app data by uninstalling FitoTrack or clearing the app data via your device's system settings. There is no account and no server-side data to request deletion of.
+## Source Code & Contact
 
-## Usage of the map
-
-The map displayed in FitoTrack is loaded from OpenStreetMap. Please refer to their [Privacy Policy](https://wiki.osmfoundation.org/wiki/Privacy_Policy) to learn more about how the data are used that you provide with your map requests such as your IP-address.
-
-## Transparency
-
-You can read through the [source code](https://codeberg.org/jannis/FitoTrack) of FitoTrack to ensure the given information is correct.
+- **Source code:** [https://github.com/Chicotjr5/Fit-Track_Fork](https://github.com/Chicotjr5/Fit-Track_Fork)
+- **Maintainer contact:** Chicotjr5 — `marchm3@proton.me`

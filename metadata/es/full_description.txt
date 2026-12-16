@@ -1,6 +1,10 @@
-FitoTrack es una aplicación móvil para registrar y visualizar tus entrenamientos. Tanto si corres como si vas en bici o de excursión, FitoTrack te mostrará la información más importante, con gráficos y estadísticas detalladas. Es de código abierto y completamente libre de anuncios.
+Fit-Track_Fork es una aplicación libre y respetuosa con tu privacidad para registrar, visualizar en mapa y analizar tus entrenamientos en exterior e interior, 100 % sin anuncios ni rastreadores.
 
-Características:
-* Seguimiento de los entrenamientos. Elige el tipo de deporte que quieres seguir y empieza a correr, montar en bicicleta o hacer senderismo, por ejemplo. Puedes ver la información general justo debajo del mapa en la pantalla de seguimiento.
-* Ver tus entrenamientos. Ver información general como la fecha, la hora, la duración, la distancia, la velocidad y el ritmo. Ver tu ruta en un mapa. Calcula tu nivel de rendimiento a partir del diagrama de velocidad.
-* Código abierto. No hay publicidad ni seguimiento, y el código fuente es abierto y con licencia GPLv3.
+Fit-Track_Fork es un fork independiente de código abierto basado en FitoTrack (creado originalmente por Jannis Scheibe), distribuido bajo licencia GPLv3.
+
+Características principales:
+* Barra de navegación inferior para cambiar al instante entre Entrenamientos, Mapa global, Calendario y Estadísticas.
+* Mapa global multirruta: visualiza y filtra todas tus rutas GPS por deporte y mes en un único mapa interactivo.
+* Calendario mensual de entrenamientos: sesiones codificadas por colores según umbrales de duración configurables.
+* Estadísticas y gráficas renovadas: tarjetas resumen, modos Suma/Promedio y Velocidad/Ritmo, y filtro rápido por deporte.
+* 100 % local y privado: todos tus datos permanecen en tu dispositivo, con soporte para mapas offline Mapsforge, sensores Bluetooth LE y exportación/importación GPX.

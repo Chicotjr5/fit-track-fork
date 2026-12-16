@@ -17,7 +17,7 @@
   ~     You should have received a copy of the GNU General Public License
   ~     along with this program.  If not, see <http://www.gnu.org/licenses/>.
   --><resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-    <string name="app_name">FitoTrack</string>
+    <string name="app_name" translatable="false">Fit-Track_Fork</string>
     <string name="stop">Stop</string>
     <string name="delete">Delete</string>
     <string name="exporting">Exporting</string>

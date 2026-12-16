@@ -1,5 +1,11 @@
 # Copyright Notices
 
+<https://codeberg.org/jannis/FitoTrack>
+
+    Fit-Track_Fork is a derivative work (fork) of FitoTrack.
+    Copyright (C) 2019-2026 Jannis Scheibe <jannis@tadris.de> and contributors.
+    Licensed under the GNU General Public License v3.0 or later (GPL-3.0-or-later).
+
 <https://source.android.com/>
 
     Copyright (C) 2013 The Android Open Source Project

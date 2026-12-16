@@ -76,7 +76,6 @@
     <string name="downloading">பதிவிறக்கம்…</string>
     <string name="exportTargetDirectory">அடைவு</string>
     <string name="exportTargetHttpPost">HTTP இடுகை கோரிக்கை</string>
-    <string name="app_name">ஃபிடோட்ராக்</string>
     <string name="stop">நிறுத்து</string>
     <string name="delete">நீக்கு</string>
     <string name="exporting">ஏற்றுமதி</string>

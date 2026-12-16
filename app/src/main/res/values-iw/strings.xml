@@ -107,7 +107,6 @@
     <string name="error">שגיאה</string>
     <string name="delete">מחיקה</string>
     <string name="stop">עצירה</string>
-    <string name="app_name">FitoTrack</string>
     <string name="gpsLost">אות GPS אבד</string>
     <string name="errorWorkoutAddFuture">האימון לא יכול להיות בעתיד</string>
     <string name="importBackupMessage">כדאי לגבות עכשיו את הנתונים הנוכחיים אם ברצונך להשאירם. לשחזר מהגיבוי הקודם כעת\?</string>

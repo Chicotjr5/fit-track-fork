@@ -1,4 +1,4 @@
-FitoTrack adalah aplikasi seluler untuk mencatat dan melihat workout Anda. Baik Anda berlari, bersepeda, maupun mendaki, FitoTrack akan menampilkan informasi yang paling penting, lengkap dengan diagram dan statistik terperinci. Aplikasi ini open-source dan sepenuhnya bebas iklan.
+Fit-Track_Fork adalah aplikasi seluler untuk mencatat dan melihat workout Anda. Baik Anda berlari, bersepeda, maupun mendaki, Fit-Track_Fork akan menampilkan informasi yang paling penting, lengkap dengan diagram dan statistik terperinci. Aplikasi ini open-source dan sepenuhnya bebas iklan.
 
 Fitur:
 * Lacak workout. Pilih jenis olahraga yang ingin Anda lacak lalu mulai berlari, bersepeda, atau mendaki, misalnya. Anda dapat melihat informasi umum tepat di bawah peta pada layar pelacakan.

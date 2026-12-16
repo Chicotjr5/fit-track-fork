@@ -32,7 +32,6 @@
     <string name="exporting">Exportar</string>
     <string name="delete">Eliminar</string>
     <string name="stop">Deter</string>
-    <string name="app_name">FitoTrack</string>
     <string name="pref_announcements_config_title">Activador do anuncio</string>
     <string name="importBackupMessage">Fai unha copia de apoio dos datos se queres conservalos. Queres restablecer unha copia anterior?</string>
     <string name="recordingPermissionNotGrantedTitle">Permisos non concedidos</string>

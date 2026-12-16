@@ -265,7 +265,6 @@
     <string name="exporting">Exportar</string>
     <string name="delete">Apagar</string>
     <string name="stop">Parar</string>
-    <string name="app_name">FitoTrack</string>
     <string name="hintManageWorkoutTypes">Carregue no mais para adicionar tipos de treino personalizados.</string>
     <string name="resumeWorkoutConfirmation">Retomar este exercício? Isto também irá adicionar uma pausa a partir do momento em que o treino foi parado.</string>
     <string name="prefShowOnLockScreenSummary">Mostrar informações de exercício, mesmo que o telefone esteja bloqueado.</string>

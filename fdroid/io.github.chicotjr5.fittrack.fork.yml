@@ -1,0 +1,28 @@
+Categories:
+  - Sports & Health
+  - Navigation
+License: GPL-3.0-or-later
+AuthorName: Chicotjr5
+AuthorEmail: marchm3@proton.me
+WebSite: https://github.com/Chicotjr5/Fit-Track_Fork
+SourceCode: https://github.com/Chicotjr5/Fit-Track_Fork
+IssueTracker: https://github.com/Chicotjr5/Fit-Track_Fork/issues
+Changelog: https://github.com/Chicotjr5/Fit-Track_Fork/releases
+
+AutoName: Fit-Track_Fork
+
+RepoType: git
+Repo: https://github.com/Chicotjr5/Fit-Track_Fork.git
+
+Builds:
+  - versionName: '16.3'
+    versionCode: 1630
+    commit: v16.3-fork
+    subdir: app
+    gradle:
+      - yes
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+CurrentVersion: '16.3'
+CurrentVersionCode: 1630

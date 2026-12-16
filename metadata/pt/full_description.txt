@@ -1,4 +1,4 @@
-O FitoTrack é um aplicativo móvel para registrar e ver seus exercícios. Seja correndo, pedalando ou escalando, o FitoTrack vai lhe mostrar as informações mais importantes, com gráficos detalhados e estatísticas. Ele tem seu código aberto e é livre de anúncios.
+O Fit-Track_Fork é um aplicativo móvel para registrar e ver seus exercícios. Seja correndo, pedalando ou escalando, o Fit-Track_Fork vai lhe mostrar as informações mais importantes, com gráficos detalhados e estatísticas. Ele tem seu código aberto e é livre de anúncios.
 
 Funções:
 * Monitore exercícios. Escolha o tipo de esporte que você gostaria de monitorar e comece a correr, pedalar ou escalar, por exemplo. Você pode ver as informações gerais embaixo do mapa na tela de monitoramento.

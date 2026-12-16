@@ -1,4 +1,4 @@
-FitoTrack è un'applicazione mobile per la registrazione e la visualizzazione dei tuoi allenamenti. Corsa, ciclismo o escursionismo, FitoTrack ti mostrerà le informazioni più importanti, con grafici e statistiche dettagliate. È open-source e completamente privo di pubblicità.
+Fit-Track_Fork è un'applicazione mobile per la registrazione e la visualizzazione dei tuoi allenamenti. Corsa, ciclismo o escursionismo, Fit-Track_Fork ti mostrerà le informazioni più importanti, con grafici e statistiche dettagliate. È open-source e completamente privo di pubblicità.
 
 Caratteristiche:
 * Tieni traccia degli allenamenti. Scegli il tipo di sport che vuoi monitorare e inizia a correre, andare in bicicletta o fare escursioni. Puoi vedere le informazioni generali proprio sotto la mappa nella schermata di tracciamento.

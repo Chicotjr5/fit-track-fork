@@ -145,7 +145,7 @@ fun DashboardScreen(
         contentWindowInsets = contentWindowInsets,
         topBar = {
             TopAppBar(
-                title = { Text("FitoTrack") },
+                title = { Text(stringResource(R.string.app_name)) },
                 actions = {
                     IconButton(onClick = onSettings) {
                         Icon(

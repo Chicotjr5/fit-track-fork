@@ -98,7 +98,6 @@
     <string name="importWorkout">Importo ushtrimet</string>
     <string name="setDuration">Përcakto kohëzgjatjen</string>
     <string name="recordWorkout">Regjistro ushtrimet</string>
-    <string name="app_name">Fitotrack</string>
     <string name="delete">fshij</string>
     <string name="errorExportFailed">Eksportimi i të dhënave dështoj.</string>
     <string name="locationData">Të dhënat lidhur me vendndodhjen</string>

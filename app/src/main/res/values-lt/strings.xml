@@ -50,7 +50,6 @@
     <string name="error">Klaida</string>
     <string name="delete">Ištrinti</string>
     <string name="stop">Sustabdyti</string>
-    <string name="app_name">FitoTrack</string>
     <string name="workoutAvgFrequencyLong">Vidutinis dažnis</string>
     <string name="workoutAvgFrequencyShort">Vid. dažnis</string>
     <string name="workoutFrequency">Dažnis</string>

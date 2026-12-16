@@ -65,7 +65,6 @@
     <string name="workoutRecordingTypeGps">屋外ワークアウト</string>
     <string name="workoutRecordingTypeIndoor">室内ワークアウト</string>
     <string name="gpsLost">GPS信号消失</string>
-    <string name="app_name">FitoTrack</string>
     <string name="uploading">アップロード中</string>
     <string name="authenticationFailed">認証に失敗しました。</string>
     <string name="uploadSuccessful">アップロード成功</string>
