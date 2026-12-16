@@ -1,41 +1,71 @@
 # Fit-Track_Fork
 
-**Fit-Track_Fork** (`io.github.chicotjr5.fittrack.fork`) is a privacy-respecting, 100% open-source Android fitness tracker for logging, mapping, and analyzing your outdoor and indoor workouts — completely offline-capable, ad-free, and tracker-free.
+**Fit-Track_Fork** (`io.github.chicotjr5.fittrack.fork`) es una aplicación de seguimiento deportivo para Android 100 % libre, de código abierto y respetuosa con tu privacidad. Permite registrar, visualizar en mapa y analizar tus entrenamientos en exterior e interior — totalmente funcional sin conexión, sin anuncios y sin rastreadores.
 
-> **Upstream Attribution (GPLv3):** Fit-Track_Fork is an independent community fork of [**FitoTrack**](https://codeberg.org/jannis/FitoTrack), originally created and maintained by **Jannis Scheibe** (`jannis@tadris.de`). It is not affiliated with or endorsed by the original author.
+> **Atribución al proyecto original (GPLv3):** Fit-Track_Fork es un fork comunitario independiente de [**FitoTrack**](https://codeberg.org/jannis/FitoTrack), creado y mantenido originalmente por **Jannis Scheibe** (`jannis@tadris.de`). Este proyecto no está afiliado ni respaldado por el autor original.
 
-## What's New in Fit-Track_Fork
+## Novedades en Fit-Track_Fork
 
-In addition to all core FitoTrack capabilities, Fit-Track_Fork introduces:
+Además de todas las funciones principales de FitoTrack, Fit-Track_Fork incorpora:
 
-- **Bottom Navigation Bar:** Instant one-tap switching between **Workouts**, **Global Map**, **Calendar**, and **Statistics**.
-- **Global Multi-Route Map:** Visualize, filter (by sport and month), and inspect all your GPS routes simultaneously on a single interactive Mapsforge/OpenStreetMap canvas with Ramer–Douglas–Peucker track simplification.
-- **Monthly Workout Calendar:** Color-coded monthly calendar with configurable Short / Medium / Long duration thresholds, monthly session totals, and direct one-tap jump to the map or workout details.
-- **Renovated Statistics & History Charts:** Enhanced summary cards, Sum/Average and Speed/Pace toggles, and streamlined sport filtering.
+- **Barra de navegación inferior:** cambio instantáneo con un toque entre **Entrenamientos**, **Mapa global**, **Calendario** y **Estadísticas**.
+- **Mapa global multiruta:** visualiza, filtra (por deporte y mes) e inspecciona todas tus rutas GPS simultáneamente sobre un único mapa interactivo de Mapsforge/OpenStreetMap con simplificación Ramer–Douglas–Peucker.
+- **Calendario mensual de entrenamientos:** calendario mensual con código de colores y umbrales configurables de duración (corto / medio / largo), totales mensuales y salto directo al mapa o al detalle del entrenamiento.
+- **Estadísticas e historial renovados:** tarjetas de resumen mejoradas, selector de Suma/Media y Velocidad/Ritmo, y filtrado ágil por deporte.
+- **Interfaz modernizada:** diálogos, selectores de fecha/hora, exportación/compartición de archivos, importación GPX y descarga de mapas actualizados a Material 3 (Jetpack Compose).
 
-## Core Features
+## Capturas de pantalla
 
-- **Track workouts:** Record running, cycling, hiking, and dozens of indoor/outdoor activities with voice announcements, interval training, Bluetooth LE heart-rate sensors, and offline Mapsforge maps.
-- **100% local & private:** Zero ads, zero analytics, zero cloud accounts. Automatic local backups and GPX/backup import & export.
-- **Free & Open Source:** Licensed under the GNU General Public License v3.0 (GPLv3), using pure FOSS dependencies (no Google Play Services).
+<table>
+  <tr>
+    <td align="center">
+      <img src="images/Calendario.jpeg" width="260" alt="Calendario mensual de entrenamientos" /><br />
+      <strong>Calendario</strong><br />
+      Calendario mensual con código de colores según duración y totales del mes.
+    </td>
+    <td align="center">
+      <img src="images/Estadisticas.jpeg" width="260" alt="Estadísticas renovadas" /><br />
+      <strong>Estadísticas</strong><br />
+      Resumen renovado con tarjetas, gráficas de historial y filtrado por deporte.
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <img src="images/Mapas_General.jpeg" width="260" alt="Mapa global multiruta" /><br />
+      <strong>Mapa general</strong><br />
+      Vista global multiruta con todos tus recorridos GPS simultáneamente.
+    </td>
+    <td align="center">
+      <img src="images/Mapas_ruta.jpeg" width="260" alt="Mapa con ruta seleccionada" /><br />
+      <strong>Mapa con ruta seleccionada</strong><br />
+      Inspección detallada de una ruta seleccionada sobre el mapa global.
+    </td>
+  </tr>
+</table>
 
-## Building from Source
+## Funciones principales
+
+- **Registro de entrenamientos:** corre, monta en bicicleta, haz senderismo y registra decenas de actividades de interior o exterior con avisos por voz, entrenamiento por intervalos, sensores de frecuencia cardíaca Bluetooth LE y mapas offline Mapsforge.
+- **100 % local y privada:** cero anuncios, cero telemetría, cero cuentas en la nube. Copias de seguridad automáticas locales e importación/exportación en formato GPX y de copia de seguridad.
+- **Software libre y de código abierto:** bajo licencia GNU General Public License v3.0 (GPLv3), utilizando únicamente dependencias FOSS (sin Google Play Services).
+
+## Compilación desde el código fuente
 
 ```bash
 ./gradlew testDebugUnitTest assembleRelease
 ```
 
-*(Optional)* To enable direct GPX trace uploads to OpenStreetMap in your own build, register a free OAuth 2.0 application at `https://www.openstreetmap.org/oauth2/applications/new` with Redirect URI `fittrackfork://callback` (`read_gpx` and `write_gpx` scopes) and set `OSM_CLIENT_ID` and `OSM_CLIENT_SECRET` in `gradle.properties`.
+*(Opcional)* Para habilitar la subida directa de trazas GPX a OpenStreetMap en tu propia compilación, registra gratis una aplicación OAuth 2.0 en `https://www.openstreetmap.org/oauth2/applications/new` con Redirect URI `fittrackfork://callback` (permisos `read_gpx` y `write_gpx`) y guarda `OSM_CLIENT_ID` y `OSM_CLIENT_SECRET` en `../keystore/osm.properties` o en `local.properties` (nunca subas secretos a `gradle.properties`).
 
-## Contact & Issues
+## Contacto e incidencias
 
-- **Fork Repository & Issue Tracker:** [https://github.com/Chicotjr5/fit-track-fork](https://github.com/Chicotjr5/fit-track-fork)
-- **Fork Maintainer:** Chicotjr5 (`marchm3@proton.me`)
-- **Upstream Project:** [https://codeberg.org/jannis/FitoTrack](https://codeberg.org/jannis/FitoTrack)
+- **Repositorio del fork e incidencias:** [https://github.com/Chicotjr5/fit-track-fork](https://github.com/Chicotjr5/fit-track-fork)
+- **Mantenedor del fork:** Chicotjr5 (`marchm3@proton.me`)
+- **Proyecto original (Upstream):** [https://codeberg.org/jannis/FitoTrack](https://codeberg.org/jannis/FitoTrack)
 
-## License
+## Licencia
 
-- Original FitoTrack code: Copyright (C) 2019–2026 Jannis Scheibe `<jannis@tadris.de>` and contributors.
-- Fit-Track_Fork additions & modifications: Copyright (C) 2026 Chicotjr5 `<marchm3@proton.me>`.
+- Código original de FitoTrack: Copyright (C) 2019–2026 Jannis Scheibe `<jannis@tadris.de>` y colaboradores.
+- Adiciones y modificaciones de Fit-Track_Fork: Copyright (C) 2026 Chicotjr5 `<marchm3@proton.me>`.
 
-This program is free software: you can redistribute it and/or modify it under the terms of the **GNU General Public License** as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. See [LICENSE](LICENSE) for full details.
+Este programa es software libre: puedes redistribuirlo y/o modificarlo bajo los términos de la **GNU General Public License** publicada por la Free Software Foundation, ya sea la versión 3 de la Licencia, o (a tu elección) cualquier versión posterior. Consulta [LICENSE.txt](LICENSE.txt) para más detalles.
