@@ -23,6 +23,7 @@ import android.hardware.Sensor
 import android.hardware.SensorManager
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -35,6 +36,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -71,6 +73,7 @@ fun DashboardScreen(
     onStatistics: () -> Unit = {},
     onStepDetails: () -> Unit = {},
     onActiveMinuteStats: () -> Unit = {},
+    contentWindowInsets: WindowInsets = ScaffoldDefaults.contentWindowInsets,
 ) {
     val context = LocalContext.current
     val stepSensorSupported = remember(context) {
@@ -139,16 +142,11 @@ fun DashboardScreen(
     }
 
     Scaffold(
+        contentWindowInsets = contentWindowInsets,
         topBar = {
             TopAppBar(
                 title = { Text("FitoTrack") },
                 actions = {
-                    IconButton(onClick = onStatistics) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_bar_chart),
-                            contentDescription = stringResource(R.string.workout_statistics),
-                        )
-                    }
                     IconButton(onClick = onSettings) {
                         Icon(
                             imageVector = Icons.Default.Settings,

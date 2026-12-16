@@ -19,21 +19,74 @@
 
 package de.tadris.fitness.ui.navigation
 
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.exclude
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBarDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.ScaffoldDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import de.tadris.fitness.Instance
+import de.tadris.fitness.R
 import de.tadris.fitness.data.WorkoutType
 import de.tadris.fitness.ui.ImportHandler
 import de.tadris.fitness.ui.ImportViewModel
+import de.tadris.fitness.ui.calendar.CalendarScreen
 import de.tadris.fitness.ui.dashboard.DashboardScreen
+import de.tadris.fitness.ui.globalmap.GlobalMapScreen
 import de.tadris.fitness.ui.settings.AboutScreen
 import de.tadris.fitness.ui.settings.BackupSettingsScreen
 import de.tadris.fitness.ui.settings.ConfigureExportTargetsScreen
@@ -137,6 +190,24 @@ sealed interface Route {
 
     @Serializable
     data object WorkoutStatistics : Route
+
+    @Serializable
+    data object GlobalMap : Route
+
+    @Serializable
+    data object Calendar : Route
+}
+
+private enum class MainTab(
+    val route: Route,
+    val labelRes: Int,
+    val iconRes: Int,
+    val weight: Float,
+) {
+    WORKOUTS(Route.Dashboard, R.string.navWorkouts, R.drawable.ic_run, 1.24f),
+    STATISTICS(Route.WorkoutStatistics, R.string.navStatistics, R.drawable.ic_bar_chart, 1.08f),
+    MAP(Route.GlobalMap, R.string.navMap, R.drawable.ic_map, 0.78f),
+    CALENDAR(Route.Calendar, R.string.navCalendar, R.drawable.ic_calendar, 0.96f),
 }
 
 @Composable
@@ -147,45 +218,134 @@ fun AppNavigation(
 ) {
     val context = LocalContext.current
     val importVm: ImportViewModel = viewModel()
+    var pendingMapWorkoutId by rememberSaveable { mutableStateOf<Long?>(null) }
 
     ImportHandler(vm = importVm)
 
-    NavHost(
-        navController = navController,
-        startDestination = Route.Dashboard,
-        enterTransition = { slideInHorizontally { it } },
-        exitTransition = { slideOutHorizontally { -it } },
-        popEnterTransition = { slideInHorizontally { -it } },
-        popExitTransition = { slideOutHorizontally { it } },
-    ) {
-        composable<Route.Dashboard> {
-            DashboardScreen(
-                onWorkoutClick = { workout ->
-                    navController.navigate(Route.ShowWorkout(workout.id))
-                },
-                onDeleteWorkout = { workout ->
-                    Thread {
-                        Instance.getInstance(context).db.workoutDao().deleteWorkout(workout)
-                    }.start()
-                },
-                onRecord = onRecord,
-                onRecordLast = onRecordLast,
-                onEnterWorkout = { navController.navigate(Route.EnterWorkout()) },
-                onImport = { importVm.requestImport() },
-                onSettings = { navController.navigate(Route.Settings) },
-                onStatistics = { navController.navigate(Route.WorkoutStatistics) },
-                onStepDetails = { navController.navigate(Route.StepsOverview) },
-                onActiveMinuteStats = { navController.navigate(Route.ActiveMinuteStats) },
-            )
+    val navBackStackEntry by navController.currentBackStackEntryAsState()
+    val currentDestination = navBackStackEntry?.destination
+    val isTopLevel = currentDestination?.let { dest ->
+        dest.hasRoute<Route.Dashboard>() ||
+            dest.hasRoute<Route.GlobalMap>() ||
+            dest.hasRoute<Route.Calendar>() ||
+            dest.hasRoute<Route.WorkoutStatistics>()
+    } ?: true
+
+    val navigateToTab: (Route) -> Unit = { route ->
+        navController.navigate(route) {
+            popUpTo(navController.graph.findStartDestination().id) {
+                saveState = true
+            }
+            launchSingleTop = true
+            restoreState = true
         }
-        composable<Route.StepsOverview> {
-            StepsSettingsScreen(
-                onBack = { navController.popBackStack() },
-            )
-        }
-        composable<Route.WorkoutStatistics> {
-            StatisticsScreen(onBack = { navController.popBackStack() })
-        }
+    }
+
+    val topLevelInsets = ScaffoldDefaults.contentWindowInsets.exclude(WindowInsets.navigationBars)
+
+    Scaffold(
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        bottomBar = {
+            if (isTopLevel) {
+                FitoBottomNavigationBar(
+                    isSelected = { tab ->
+                        when (tab) {
+                            MainTab.WORKOUTS -> currentDestination?.hasRoute<Route.Dashboard>() == true
+                            MainTab.STATISTICS -> currentDestination?.hasRoute<Route.WorkoutStatistics>() == true
+                            MainTab.MAP -> currentDestination?.hasRoute<Route.GlobalMap>() == true
+                            MainTab.CALENDAR -> currentDestination?.hasRoute<Route.Calendar>() == true
+                        }
+                    },
+                    onSelect = { tab -> navigateToTab(tab.route) },
+                )
+            }
+        },
+    ) { rootPadding ->
+        NavHost(
+            navController = navController,
+            startDestination = Route.Dashboard,
+            modifier = Modifier.padding(bottom = rootPadding.calculateBottomPadding()),
+            enterTransition = { slideInHorizontally { it } },
+            exitTransition = { slideOutHorizontally { -it } },
+            popEnterTransition = { slideInHorizontally { -it } },
+            popExitTransition = { slideOutHorizontally { it } },
+        ) {
+            composable<Route.Dashboard>(
+                enterTransition = { fadeIn() },
+                exitTransition = { fadeOut() },
+                popEnterTransition = { fadeIn() },
+                popExitTransition = { fadeOut() },
+            ) {
+                DashboardScreen(
+                    onWorkoutClick = { workout ->
+                        navController.navigate(Route.ShowWorkout(workout.id))
+                    },
+                    onDeleteWorkout = { workout ->
+                        Thread {
+                            Instance.getInstance(context).db.workoutDao().deleteWorkout(workout)
+                        }.start()
+                    },
+                    onRecord = onRecord,
+                    onRecordLast = onRecordLast,
+                    onEnterWorkout = { navController.navigate(Route.EnterWorkout()) },
+                    onImport = { importVm.requestImport() },
+                    onSettings = { navController.navigate(Route.Settings) },
+                    onStatistics = { navigateToTab(Route.WorkoutStatistics) },
+                    onStepDetails = { navController.navigate(Route.StepsOverview) },
+                    onActiveMinuteStats = { navController.navigate(Route.ActiveMinuteStats) },
+                    contentWindowInsets = topLevelInsets,
+                )
+            }
+            composable<Route.GlobalMap>(
+                enterTransition = { fadeIn() },
+                exitTransition = { fadeOut() },
+                popEnterTransition = { fadeIn() },
+                popExitTransition = { fadeOut() },
+            ) {
+                GlobalMapScreen(
+                    pendingWorkoutId = pendingMapWorkoutId,
+                    onConsumePendingWorkoutId = { pendingMapWorkoutId = null },
+                    onWorkoutClick = { workoutId ->
+                        navController.navigate(Route.ShowWorkout(workoutId))
+                    },
+                    onSettings = { navController.navigate(Route.Settings) },
+                    contentWindowInsets = topLevelInsets,
+                )
+            }
+            composable<Route.Calendar>(
+                enterTransition = { fadeIn() },
+                exitTransition = { fadeOut() },
+                popEnterTransition = { fadeIn() },
+                popExitTransition = { fadeOut() },
+            ) {
+                CalendarScreen(
+                    onWorkoutClick = { workout ->
+                        navController.navigate(Route.ShowWorkout(workout.id))
+                    },
+                    onViewOnMap = { workoutId ->
+                        pendingMapWorkoutId = workoutId
+                        navigateToTab(Route.GlobalMap)
+                    },
+                    onSettings = { navController.navigate(Route.Settings) },
+                    contentWindowInsets = topLevelInsets,
+                )
+            }
+            composable<Route.StepsOverview> {
+                StepsSettingsScreen(
+                    onBack = { navController.popBackStack() },
+                )
+            }
+            composable<Route.WorkoutStatistics>(
+                enterTransition = { fadeIn() },
+                exitTransition = { fadeOut() },
+                popEnterTransition = { fadeIn() },
+                popExitTransition = { fadeOut() },
+            ) {
+                StatisticsScreen(
+                    onSettings = { navController.navigate(Route.Settings) },
+                    contentWindowInsets = topLevelInsets,
+                )
+            }
         composable<Route.ActiveMinuteStats> {
             ActiveMinuteStatsScreen(onBack = { navController.popBackStack() })
         }
@@ -365,6 +525,99 @@ fun AppNavigation(
                     navController.navigate(Route.Recording(workout.getWorkoutType(context).id))
                 },
             )
+        }
+    }
+    }
+}
+
+@Composable
+private fun FitoBottomNavigationBar(
+    isSelected: (MainTab) -> Boolean,
+    onSelect: (MainTab) -> Unit,
+) {
+    Surface(
+        color = NavigationBarDefaults.containerColor,
+        tonalElevation = NavigationBarDefaults.Elevation,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .windowInsetsPadding(NavigationBarDefaults.windowInsets)
+                .defaultMinSize(minHeight = 76.dp)
+                .padding(horizontal = 16.dp)
+                .selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            MainTab.entries.forEach { tab ->
+                val selected = isSelected(tab)
+                val label = stringResource(tab.labelRes)
+                val labelColor = if (selected) {
+                    MaterialTheme.colorScheme.onSurface
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                }
+                val iconTint = if (selected) {
+                    MaterialTheme.colorScheme.onSecondaryContainer
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                }
+                val labelStyle = MaterialTheme.typography.labelSmall.copy(
+                    color = labelColor,
+                    fontSize = 11.sp,
+                    lineHeight = 14.sp,
+                    letterSpacing = (-0.15).sp,
+                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                    textAlign = TextAlign.Center,
+                )
+
+                Column(
+                    modifier = Modifier
+                        .weight(tab.weight)
+                        .selectable(
+                            selected = selected,
+                            onClick = { if (!selected) onSelect(tab) },
+                            role = Role.Tab,
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null,
+                        )
+                        .padding(vertical = 8.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .width(56.dp)
+                            .height(32.dp)
+                            .clip(CircleShape)
+                            .background(
+                                if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
+                            ),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            painter = painterResource(tab.iconRes),
+                            contentDescription = null,
+                            tint = iconTint,
+                            modifier = Modifier.size(24.dp),
+                        )
+                    }
+                    Spacer(Modifier.height(4.dp))
+                    BasicText(
+                        text = label,
+                        style = labelStyle,
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis,
+                        autoSize = TextAutoSize.StepBased(
+                            minFontSize = 9.sp,
+                            maxFontSize = 11.sp,
+                            stepSize = 0.5.sp,
+                        ),
+                    )
+                }
+            }
         }
     }
 }
