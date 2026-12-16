@@ -226,6 +226,26 @@ val signalWeakDark = errorDark
 val signalNoneLight = Color(0xFF847469)
 val signalNoneDark = Color(0xFF9E8E82)
 
+val calendarShortLight = Color(0xFFE5A000)
+val calendarMediumLight = Color(0xFFF97316)
+val calendarLongLight = Color(0xFFE63922)
+
+val calendarShortDark = Color(0xFFEAB308)
+val calendarMediumDark = Color(0xFFFB923C)
+val calendarLongDark = Color(0xFFFF5638)
+
+val mapStartMarkerColor = Color(0xFF16A34A)
+val mapEndMarkerColor = Color(0xFFD9381E)
+
+val multiRouteColors = listOf(
+    Color(0xFFFF5839),
+    Color(0xFF2563EB),
+    Color(0xFF16A34A),
+    Color(0xFFD97706),
+    Color(0xFF9333EA),
+    Color(0xFF0891B2),
+)
+
 
 
 

@@ -109,6 +109,10 @@ class UserPreferences(private val context: Context) : PreferenceProvider {
 
     var useSystemColors by BooleanSharedPreference("useSystemColors", false)
 
+    var calendarShortMaxMinutes by IntSharedPreference("calendarShortMaxMinutes", 30)
+
+    var calendarMediumMaxMinutes by IntSharedPreference("calendarMediumMaxMinutes", 60)
+
     var showOnLockScreen by BooleanSharedPreference("showOnLockScreen", false)
 
     var zoomWithVolumeButtons by BooleanSharedPreference("zoomWithVolumeButtons", true)

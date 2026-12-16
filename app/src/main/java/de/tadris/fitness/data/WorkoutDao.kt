@@ -26,8 +26,22 @@ import androidx.room.Transaction
 import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 
+data class WorkoutRoutePoint(
+    val workoutId: Long,
+    val latitude: Double,
+    val longitude: Double,
+    val speed: Double,
+    val elevationMSL: Double,
+)
+
 @Dao
 interface WorkoutDao {
+
+    @Query("SELECT DISTINCT workoutId FROM route_sample")
+    fun getWorkoutIdsWithRouteFlow(): Flow<List<Long>>
+
+    @Query("SELECT workoutId, latitude, longitude, speed, elevationMSL FROM route_sample ORDER BY workoutId ASC, relativeTime ASC")
+    fun getAllRoutePoints(): List<WorkoutRoutePoint>
 
     fun editWorkout(id: Long, editor: (Workout) -> Workout) {
         val workout = findById(id)!!

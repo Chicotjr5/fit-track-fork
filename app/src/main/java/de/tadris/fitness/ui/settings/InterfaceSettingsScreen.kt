@@ -91,6 +91,12 @@ fun InterfaceSettingsScreen(onBack: () -> Unit) {
     var firstDayOfWeek by remember { mutableStateOf(sharedPrefs.getString("firstDayOfWeek", "system") ?: "system") }
     var energyUnit by remember { mutableStateOf(prefs.energyUnit) }
 
+    // --- Calendar duration thresholds ---
+    var calendarShortMax by remember { mutableStateOf(prefs.calendarShortMaxMinutes) }
+    var calendarMediumMax by remember { mutableStateOf(prefs.calendarMediumMaxMinutes) }
+    var showShortMaxDialog by remember { mutableStateOf(false) }
+    var showMediumMaxDialog by remember { mutableStateOf(false) }
+
     // --- File picker ---
     val folderPickerLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocumentTree()
@@ -335,7 +341,65 @@ fun InterfaceSettingsScreen(onBack: () -> Unit) {
                     },
                 )
             }
+
+            item {
+                SettingsCategory(title = stringResource(R.string.preferencesCategoryCalendar))
+            }
+
+            item {
+                ClickableSettingsItem(
+                    title = stringResource(R.string.prefCalendarShortMaxTitle),
+                    supporting = stringResource(R.string.prefMinutesSummary, calendarShortMax),
+                    onClick = { showShortMaxDialog = true },
+                )
+            }
+
+            item {
+                ClickableSettingsItem(
+                    title = stringResource(R.string.prefCalendarMediumMaxTitle),
+                    supporting = stringResource(R.string.prefMinutesSummary, calendarMediumMax),
+                    onClick = { showMediumMaxDialog = true },
+                )
+            }
         }
+    }
+
+    if (showShortMaxDialog) {
+        SliderPickerDialog(
+            title = stringResource(R.string.prefCalendarShortMaxTitle),
+            initialValue = calendarShortMax.toFloat(),
+            valueRange = 5f..120f,
+            unit = "min",
+            onDismiss = { showShortMaxDialog = false },
+            onConfirm = { value ->
+                val newShort = Math.round(value).coerceIn(5, 120)
+                calendarShortMax = newShort
+                prefs.calendarShortMaxMinutes = newShort
+                if (calendarMediumMax <= newShort) {
+                    val bumped = (newShort + 15).coerceAtMost(300)
+                    calendarMediumMax = bumped
+                    prefs.calendarMediumMaxMinutes = bumped
+                }
+                showShortMaxDialog = false
+            },
+        )
+    }
+
+    if (showMediumMaxDialog) {
+        val minMedium = (calendarShortMax + 5).coerceAtMost(295).toFloat()
+        SliderPickerDialog(
+            title = stringResource(R.string.prefCalendarMediumMaxTitle),
+            initialValue = calendarMediumMax.toFloat().coerceAtLeast(minMedium),
+            valueRange = minMedium..300f,
+            unit = "min",
+            onDismiss = { showMediumMaxDialog = false },
+            onConfirm = { value ->
+                val newMedium = Math.round(value).coerceIn(minMedium.toInt(), 300)
+                calendarMediumMax = newMedium
+                prefs.calendarMediumMaxMinutes = newMedium
+                showMediumMaxDialog = false
+            },
+        )
     }
 
 }
