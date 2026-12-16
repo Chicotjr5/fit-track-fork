@@ -19,7 +19,6 @@
 
 package de.tadris.fitness.ui.map
 
-import android.R
 import android.graphics.Color
 import androidx.activity.compose.LocalActivity
 import androidx.compose.material3.MaterialTheme
@@ -38,7 +37,6 @@ import de.tadris.fitness.data.WorkoutData
 import de.tadris.fitness.data.preferences.UserPreferences
 import de.tadris.fitness.ui.workout.diagram.SampleConverter
 import de.tadris.fitness.ui.workout.diagram.SpeedConverter
-import de.tadris.fitness.util.ThemeUtils
 import org.mapsforge.core.model.BoundingBox
 import org.mapsforge.core.model.MapPosition
 import org.mapsforge.core.util.LatLongUtils
@@ -59,6 +57,7 @@ private class WorkoutMapHolder {
     var layer: WorkoutLayer? = null
     var highlightCircle: FixedPixelCircle? = null
     var currentSelectedSample: RouteSample? = null
+    var currentPrimaryColor: Int? = null
 }
 
 @Composable
@@ -83,7 +82,6 @@ internal fun WorkoutMap(
             factory = { ctx ->
                 val mapView = MapManager(activity).setupMap()
 
-                val primaryColor = ThemeUtils.resolveThemeColor(ctx, R.attr.colorPrimary)
                 val workoutLayer =
                     WorkoutLayer(
                         data.samples,
@@ -91,6 +89,7 @@ internal fun WorkoutMap(
                         coloringStrategy
                     )
                 holder.layer = workoutLayer
+                holder.currentPrimaryColor = primaryColor
 
                 if (coloring == WorkoutMapColoring.FollowPreference &&
                     instance.userPreferences.trackStyleMode == UserPreferences.STYLE_USAGE_ALWAYS
@@ -158,6 +157,11 @@ internal fun WorkoutMap(
             },
             update = { mapView ->
                 val layer = holder.layer ?: return@AndroidView
+                if (holder.currentPrimaryColor != primaryColor) {
+                    holder.currentPrimaryColor = primaryColor
+                    layer.setFallbackColoringStrategy(SimpleColoringStrategy(primaryColor))
+                    layer.setColoringStrategy(data, coloringStrategy)
+                }
                 when (coloring) {
                     WorkoutMapColoring.FollowPreference -> {}
                     WorkoutMapColoring.None -> layer.setSampleConverter(data, null)
