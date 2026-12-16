@@ -18,23 +18,43 @@
  */
 package de.tadris.fitness.ui.statistics
 
-import android.app.Activity
 import android.content.Context
-import android.content.Intent
 import android.view.MotionEvent
-import androidx.activity.compose.LocalActivity
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material3.Card
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.github.mikephil.charting.charts.CombinedChart
 import com.github.mikephil.charting.data.BarData
@@ -54,7 +74,6 @@ import de.tadris.fitness.stats.WorkoutProperty
 import de.tadris.fitness.stats.aggregation.AggregationSpan
 import de.tadris.fitness.ui.charts.ChartStyles
 import de.tadris.fitness.ui.charts.DataSetStyles
-import de.tadris.fitness.ui.components.SectionHeader
 import de.tadris.fitness.ui.statistics.components.CombinedChartComponent
 import de.tadris.fitness.ui.statistics.components.WorkoutTypeSelector
 
@@ -71,19 +90,19 @@ fun StatsHistoryScreen() {
     val preferences = remember { UserPreferences(context) }
 
     var selectedTypes by remember {
-        mutableStateOf(preferences.statisticsSelectedTypes.filterNotNull().ifEmpty {
-            WorkoutTypeManager.getInstance().getAllTypes(context)
-        })
+        mutableStateOf(
+            preferences.statisticsSelectedTypes.filterNotNull().ifEmpty {
+                WorkoutTypeManager.getInstance().getAllTypes(context)
+            }
+        )
     }
 
-    // Like the legacy screen: show the span selected on the overview tab, aggregated one level finer.
     val preferredSpan = remember { preferences.statisticsAggregationSpan ?: AggregationSpan.MONTH }
     var aggregationSpan by remember { mutableStateOf(finerAggregationSpan(preferredSpan)) }
-    val initialViewport = remember { computeInitialViewport(context, selectedTypes, preferredSpan) }
+    val initialViewport = remember(selectedTypes) { computeInitialViewport(context, selectedTypes, preferredSpan) }
 
-    // Keeps the x zoom/translation of all charts in sync
     val synchronizer = remember { ChartSynchronizer() }
-    val initiallyZoomedCharts = remember { mutableSetOf<CombinedChart>() }
+    val initiallyZoomedCharts = remember(selectedTypes) { mutableSetOf<CombinedChart>() }
 
     var speedSwapped by remember { mutableStateOf(false) }
     var distanceSwapped by remember { mutableStateOf(true) }
@@ -106,25 +125,24 @@ fun StatsHistoryScreen() {
     val exploreData = remember(selectedTypes, aggregationSpan, exploreProperty, exploreSummed) {
         loadChartData(
             context, statsProvider, aggregationSpan, selectedTypes, exploreProperty,
-            summed = exploreSummed && exploreProperty.summable()
+            summed = exploreSummed && exploreProperty.summable(),
         )
     }
 
     val setupChart = { chart: CombinedChart ->
         chart.isDoubleTapToZoomEnabled = false
-        ChartStyles.fixViewPortOffsets(chart, 120f)
+        ChartStyles.fixViewPortOffsets(chart, 110f)
         ChartStyles.animateChart(chart)
         chart.onChartGestureListener = OnChartGestureMultiListener(
             arrayListOf(
                 synchronizer.addChart(chart),
                 HistoryChartGestureListener(
                     onScale = {
-                        // Re-aggregate the data according to the visible time range
                         val newSpan = ChartStyles.statsAggregationSpan(chart)
                         if (newSpan != aggregationSpan) aggregationSpan = newSpan
-                    }
-                )
-            )
+                    },
+                ),
+            ),
         )
     }
 
@@ -139,8 +157,8 @@ fun StatsHistoryScreen() {
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(24.dp)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         WorkoutTypeSelector(
             selectedTypes = selectedTypes,
@@ -148,86 +166,210 @@ fun StatsHistoryScreen() {
                 selectedTypes = types
                 preferences.setStatisticsSelectedTypes(ArrayList(selectedTypes))
             },
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
         )
 
-        HistoryChartSection(
+        HistoryChartCard(
             title = stringResource(speedProperty.titleRes),
-            onToggle = { speedSwapped = !speedSwapped },
+            firstOptionLabel = stringResource(R.string.statsModeSpeed),
+            secondOptionLabel = stringResource(R.string.statsModePace),
+            isSecondSelected = speedSwapped,
+            onToggle = { speedSwapped = it },
             data = speedData,
             aggregationSpan = aggregationSpan,
             setupChart = setupChart,
             onDataApplied = applyInitialViewport,
         )
 
-        HistoryChartSection(
-            title = if (distanceSwapped) stringResource(R.string.workoutDistanceSum) else stringResource(WorkoutProperty.LENGTH.titleRes),
-            onToggle = { distanceSwapped = !distanceSwapped },
+        HistoryChartCard(
+            title = if (distanceSwapped) {
+                stringResource(R.string.workoutDistanceSum)
+            } else {
+                stringResource(WorkoutProperty.LENGTH.titleRes)
+            },
+            firstOptionLabel = stringResource(R.string.statsModeSum),
+            secondOptionLabel = stringResource(R.string.statsModeAverage),
+            isSecondSelected = !distanceSwapped,
+            onToggle = { distanceSwapped = !it },
             data = distanceData,
             aggregationSpan = aggregationSpan,
             setupChart = setupChart,
             onDataApplied = applyInitialViewport,
         )
 
-        HistoryChartSection(
-            title = if (durationSwapped) stringResource(R.string.workoutDurationSum) else stringResource(WorkoutProperty.DURATION.titleRes),
-            onToggle = { durationSwapped = !durationSwapped },
+        HistoryChartCard(
+            title = if (durationSwapped) {
+                stringResource(R.string.workoutDurationSum)
+            } else {
+                stringResource(WorkoutProperty.DURATION.titleRes)
+            },
+            firstOptionLabel = stringResource(R.string.statsModeSum),
+            secondOptionLabel = stringResource(R.string.statsModeAverage),
+            isSecondSelected = !durationSwapped,
+            onToggle = { durationSwapped = !it },
             data = durationData,
             aggregationSpan = aggregationSpan,
             setupChart = setupChart,
             onDataApplied = applyInitialViewport,
         )
 
-        // Explore Section
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            var expanded by remember { mutableStateOf(false) }
-            SectionHeader(
-                title = stringResource(exploreProperty.titleRes),
-                trailingContent = {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        if (exploreProperty.summable()) {
-                            IconButton(onClick = { exploreSummed = !exploreSummed }) {
-                                Icon(
-                                    painter = painterResource(R.drawable.ic_swap_vertical),
-                                    contentDescription = "Toggle"
-                                )
-                            }
-                        }
-                        Box {
-                            IconButton(onClick = { expanded = true }) {
-                                Icon(
-                                    imageVector = Icons.Default.MoreVert,
-                                    contentDescription = "Select property"
-                                )
-                            }
-                            DropdownMenu(
-                                expanded = expanded,
-                                onDismissRequest = { expanded = false }) {
-                                WorkoutProperty.entries.forEach { property ->
-                                    DropdownMenuItem(
-                                        text = { Text(stringResource(property.titleRes)) },
-                                        onClick = {
-                                            exploreProperty = property
-                                            expanded = false
-                                        }
-                                    )
-                                }
-                            }
+        // Explore Card
+        Card(modifier = Modifier.fillMaxWidth()) {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                var expanded by remember { mutableStateOf(false) }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = stringResource(R.string.stats_explore_title).uppercase(),
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    if (exploreProperty.summable()) {
+                        CompactModeToggle(
+                            firstLabel = stringResource(R.string.statsModeSum),
+                            secondLabel = stringResource(R.string.statsModeAverage),
+                            isSecondSelected = !exploreSummed,
+                            onSelectSecond = { exploreSummed = !it },
+                        )
+                    }
+                }
+
+                Box {
+                    FilterChip(
+                        selected = true,
+                        onClick = { expanded = true },
+                        label = {
+                            Text(
+                                text = stringResource(exploreProperty.titleRes),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        },
+                        trailingIcon = {
+                            Icon(
+                                imageVector = Icons.Default.ArrowDropDown,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp),
+                            )
+                        },
+                    )
+                    DropdownMenu(
+                        expanded = expanded,
+                        onDismissRequest = { expanded = false },
+                    ) {
+                        WorkoutProperty.entries.forEach { property ->
+                            DropdownMenuItem(
+                                text = { Text(stringResource(property.titleRes)) },
+                                onClick = {
+                                    exploreProperty = property
+                                    expanded = false
+                                },
+                            )
                         }
                     }
                 }
-            )
+
+                CombinedChartComponent(
+                    combinedData = exploreData?.data,
+                    yLabel = exploreData?.yLabel,
+                    aggregationSpan = aggregationSpan,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(220.dp),
+                    onChartInit = setupChart,
+                    onDataApplied = applyInitialViewport,
+                )
+            }
+        }
+
+        Spacer(Modifier.height(8.dp))
+    }
+}
+
+@Composable
+private fun HistoryChartCard(
+    title: String,
+    firstOptionLabel: String,
+    secondOptionLabel: String,
+    isSecondSelected: Boolean,
+    onToggle: (Boolean) -> Unit,
+    data: HistoryChartData?,
+    aggregationSpan: AggregationSpan,
+    setupChart: (CombinedChart) -> Unit,
+    onDataApplied: (CombinedChart) -> Unit,
+) {
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = title.uppercase(),
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                CompactModeToggle(
+                    firstLabel = firstOptionLabel,
+                    secondLabel = secondOptionLabel,
+                    isSecondSelected = isSecondSelected,
+                    onSelectSecond = onToggle,
+                )
+            }
 
             CombinedChartComponent(
-                combinedData = exploreData?.data,
-                yLabel = exploreData?.yLabel,
+                combinedData = data?.data,
+                yLabel = data?.yLabel,
                 aggregationSpan = aggregationSpan,
-                modifier = Modifier.fillMaxWidth().height(250.dp),
-                onChartInit = { chart ->
-                    setupChart(chart)
-                },
-                onDataApplied = applyInitialViewport,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(220.dp),
+                onChartInit = setupChart,
+                onDataApplied = onDataApplied,
             )
+        }
+    }
+}
+
+@Composable
+private fun CompactModeToggle(
+    firstLabel: String,
+    secondLabel: String,
+    isSecondSelected: Boolean,
+    onSelectSecond: (Boolean) -> Unit,
+) {
+    SingleChoiceSegmentedButtonRow {
+        SegmentedButton(
+            selected = !isSecondSelected,
+            onClick = { onSelectSecond(false) },
+            shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
+            icon = {},
+        ) {
+            Text(firstLabel, style = MaterialTheme.typography.labelMedium, maxLines = 1)
+        }
+        SegmentedButton(
+            selected = isSecondSelected,
+            onClick = { onSelectSecond(true) },
+            shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
+            icon = {},
+        ) {
+            Text(secondLabel, style = MaterialTheme.typography.labelMedium, maxLines = 1)
         }
     }
 }
@@ -239,10 +381,6 @@ private fun finerAggregationSpan(span: AggregationSpan): AggregationSpan = when 
     else -> AggregationSpan.SINGLE
 }
 
-/**
- * Zooms the charts so that the last [span] of recorded workouts is visible,
- * matching the time span selected on the overview tab.
- */
 private fun computeInitialViewport(
     context: Context,
     types: List<WorkoutType>,
@@ -272,7 +410,14 @@ private fun loadChartData(
     } else {
         val candleSet = statsProvider.getCandleData(span, types, property)
         data.setData(CandleData(candleSet))
-        data.setData(LineData(DataSetStyles.applyBackgroundLineStyle(context, StatsProvider.convertCandleToMeanLineData(candleSet))))
+        data.setData(
+            LineData(
+                DataSetStyles.applyBackgroundLineStyle(
+                    context,
+                    StatsProvider.convertCandleToMeanLineData(candleSet),
+                )
+            )
+        )
     }
     val yLabel = if (property == WorkoutProperty.START || property == WorkoutProperty.END) {
         null
@@ -295,37 +440,4 @@ private class HistoryChartGestureListener(
     override fun onChartFling(me1: MotionEvent?, me2: MotionEvent?, vX: Float, vY: Float) {}
     override fun onChartScale(me: MotionEvent?, sX: Float, sY: Float) = onScale()
     override fun onChartTranslate(me: MotionEvent?, dX: Float, dY: Float) {}
-}
-
-@Composable
-private fun HistoryChartSection(
-    title: String,
-    onToggle: () -> Unit,
-    data: HistoryChartData?,
-    aggregationSpan: AggregationSpan,
-    setupChart: (CombinedChart) -> Unit,
-    onDataApplied: (CombinedChart) -> Unit,
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SectionHeader(
-            title = title,
-            trailingContent = {
-                IconButton(onClick = onToggle) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_swap_vertical),
-                        contentDescription = "Toggle"
-                    )
-                }
-            }
-        )
-
-        CombinedChartComponent(
-            combinedData = data?.data,
-            yLabel = data?.yLabel,
-            aggregationSpan = aggregationSpan,
-            modifier = Modifier.fillMaxWidth().height(250.dp),
-            onChartInit = { chart -> setupChart(chart) },
-            onDataApplied = onDataApplied,
-        )
-    }
 }

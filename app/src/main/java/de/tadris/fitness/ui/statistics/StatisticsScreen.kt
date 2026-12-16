@@ -19,15 +19,25 @@
 
 package de.tadris.fitness.ui.statistics
 
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.*
-import androidx.activity.compose.LocalActivity
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.PrimaryTabRow
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.ScaffoldDefaults
+import androidx.compose.material3.Tab
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -42,7 +52,11 @@ import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun StatisticsScreen(onBack: () -> Unit) {
+fun StatisticsScreen(
+    onSettings: () -> Unit = {},
+    onBack: (() -> Unit)? = null,
+    contentWindowInsets: WindowInsets = ScaffoldDefaults.contentWindowInsets,
+) {
     val activity = LocalActivity.current ?: return
     val stepAdapter = remember { StepStatisticsAdapter(activity) }
     val stepDao = remember { Instance.getInstance(activity).db.stepDao() }
@@ -58,27 +72,40 @@ fun StatisticsScreen(onBack: () -> Unit) {
     val titles = pages.map { stringResource(it.titleRes) }
 
     Scaffold(
+        contentWindowInsets = contentWindowInsets,
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.statistics)) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back"
-                        )
+                    if (onBack != null) {
+                        IconButton(onClick = onBack) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = stringResource(R.string.actionBack),
+                            )
+                        }
                     }
-                }
+                },
+                actions = {
+                    if (onBack == null) {
+                        IconButton(onClick = onSettings) {
+                            Icon(
+                                imageVector = Icons.Default.Settings,
+                                contentDescription = stringResource(R.string.settings),
+                            )
+                        }
+                    }
+                },
             )
-        }
+        },
     ) { paddingValues ->
         Column(
             modifier = Modifier
                 .padding(paddingValues)
-                .fillMaxSize()
+                .fillMaxSize(),
         ) {
             PrimaryTabRow(
-                selectedTabIndex = pagerState.currentPage
+                selectedTabIndex = pagerState.currentPage.coerceIn(0, (pages.size - 1).coerceAtLeast(0)),
             ) {
                 titles.forEachIndexed { index, title ->
                     Tab(
@@ -88,14 +115,14 @@ fun StatisticsScreen(onBack: () -> Unit) {
                                 pagerState.animateScrollToPage(index)
                             }
                         },
-                        text = { Text(title) }
+                        text = { Text(title) },
                     )
                 }
             }
             HorizontalPager(
                 state = pagerState,
                 modifier = Modifier.weight(1f),
-                userScrollEnabled = false
+                userScrollEnabled = false,
             ) { page ->
                 when (pages.getOrNull(page)) {
                     StatisticsPage.STEPS -> de.tadris.fitness.ui.statistics2.StatisticsScreen(

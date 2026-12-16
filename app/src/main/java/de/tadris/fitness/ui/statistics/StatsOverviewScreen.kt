@@ -19,118 +19,499 @@
 
 package de.tadris.fitness.ui.statistics
 
+import android.app.DatePickerDialog
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Card
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.github.mikephil.charting.data.BarData
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import de.tadris.fitness.Instance
 import de.tadris.fitness.R
-import de.tadris.fitness.stats.NoDataException
-import de.tadris.fitness.stats.StatsDataTypes
-import de.tadris.fitness.stats.StatsProvider
 import de.tadris.fitness.stats.aggregation.AggregationSpan
-import de.tadris.fitness.ui.charts.ChartStyles
-import de.tadris.fitness.ui.components.SectionHeader
-import de.tadris.fitness.ui.statistics.components.HorizontalBarChartComponent
-import de.tadris.fitness.ui.statistics.components.TimeSpanSelection
+import de.tadris.fitness.util.Icon as WorkoutIcon
+import java.text.DateFormatSymbols
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
+
+private const val DAY_MS = 24 * 60 * 60 * 1000L
 
 @Composable
 fun StatsOverviewScreen() {
     val context = LocalContext.current
-    val statsProvider = remember { StatsProvider(context) }
     val instance = remember { Instance.getInstance(context) }
-
-    var distanceData by remember { mutableStateOf<BarData?>(null) }
-    var durationData by remember { mutableStateOf<BarData?>(null) }
-    var activitiesData by remember { mutableStateOf<BarData?>(null) }
-
-    val updateCharts = { start: Long, span: AggregationSpan ->
-        val timeSpan = StatsDataTypes.TimeSpan(start, span.getAggregationEnd(start))
-        distanceData = try {
-            statsProvider.totalDistances(timeSpan)
-        } catch (_: NoDataException) {
-            null
-        }?.let { BarData(it) }
-        
-        durationData = try {
-            statsProvider.totalDurations(timeSpan)
-        } catch (_: NoDataException) {
-            null
-        }?.let { BarData(it) }
-        
-        activitiesData = try {
-            statsProvider.numberOfActivities(timeSpan)
-        } catch (_: NoDataException) {
-            null
-        }?.let { BarData(it) }
-    }
+    val vm: StatsOverviewViewModel = viewModel()
+    val state by vm.uiState.collectAsStateWithLifecycle()
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        TimeSpanSelection(
-            onTimeSpanChanged = { span, start ->
-                updateCharts(start, span)
+        OverviewPeriodChipRow(
+            selected = state.selectedSpan,
+            onSelect = { vm.setSpan(it) },
+        )
+
+        if (state.selectedSpan != AggregationSpan.ALL) {
+            OverviewTimeNavigationRow(
+                span = state.selectedSpan,
+                periodStartMillis = state.periodStartMillis,
+                canShiftForward = state.canShiftForward,
+                onShift = { vm.shiftPeriod(it) },
+                onSetDate = { vm.setReferenceDate(it) },
+            )
+        }
+
+        if (state.workoutCount == 0) {
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    text = stringResource(R.string.statsNoWorkoutsInPeriod),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp, vertical = 32.dp),
+                )
+            }
+        } else {
+            OverviewSummaryCard(
+                distanceText = instance.distanceUnitUtils.getDistance(state.totalDistanceMeters.toInt()),
+                durationText = instance.distanceUnitUtils.getHourMinuteTime(state.totalActiveDurationMs),
+                workoutCount = state.workoutCount,
+                energyText = instance.energyUnitUtils.getEnergy(state.totalEnergyJoules),
+            )
+
+            if (state.distanceBreakdown.isNotEmpty()) {
+                SportBreakdownCard(
+                    title = stringResource(R.string.workoutDistance),
+                    items = state.distanceBreakdown,
+                )
+            }
+
+            if (state.durationBreakdown.isNotEmpty()) {
+                SportBreakdownCard(
+                    title = stringResource(R.string.workoutDuration),
+                    items = state.durationBreakdown,
+                )
+            }
+
+            if (state.countBreakdown.isNotEmpty()) {
+                SportBreakdownCard(
+                    title = stringResource(R.string.workoutCount),
+                    items = state.countBreakdown,
+                )
+            }
+        }
+
+        Spacer(Modifier.height(8.dp))
+    }
+}
+
+@Composable
+private fun OverviewPeriodChipRow(
+    selected: AggregationSpan,
+    onSelect: (AggregationSpan) -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        StatsOverviewViewModel.OVERVIEW_SPANS.forEach { span ->
+            val label = if (span == AggregationSpan.ALL) {
+                stringResource(R.string.statsAllPeriod)
+            } else {
+                stringResource(span.title)
+            }
+            FilterChip(
+                selected = selected == span,
+                onClick = { onSelect(span) },
+                label = { Text(label) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun OverviewTimeNavigationRow(
+    span: AggregationSpan,
+    periodStartMillis: Long,
+    canShiftForward: Boolean,
+    onShift: (Int) -> Unit,
+    onSetDate: (Long) -> Unit,
+) {
+    val context = LocalContext.current
+    val dateTimeUtils = remember { Instance.getInstance(context).userDateTimeUtils }
+    val todayStr = stringResource(R.string.today)
+    val yesterdayStr = stringResource(R.string.yesterday)
+    val weekLabelTemplate = stringResource(R.string.weekNumberLabel)
+    val todayMidnight = remember { StatsOverviewViewModel.todayMidnight() }
+
+    val label = remember(span, periodStartMillis) {
+        when (span) {
+            AggregationSpan.DAY -> when (periodStartMillis) {
+                todayMidnight -> todayStr
+                todayMidnight - DAY_MS -> yesterdayStr
+                else -> dateTimeUtils.formatDate(Date(periodStartMillis))
+            }
+            AggregationSpan.WEEK -> {
+                val cal = Calendar.getInstance().apply { timeInMillis = periodStartMillis + 3 * DAY_MS }
+                String.format(weekLabelTemplate, cal.get(Calendar.WEEK_OF_YEAR))
+            }
+            AggregationSpan.MONTH -> {
+                val cal = Calendar.getInstance().apply { timeInMillis = periodStartMillis }
+                val month = cal.get(Calendar.MONTH)
+                val year = cal.get(Calendar.YEAR)
+                val currentYear = Calendar.getInstance().get(Calendar.YEAR)
+                val symbols = DateFormatSymbols.getInstance(Locale.getDefault())
+                val raw = if (year == currentYear) symbols.months[month] else "${symbols.shortMonths[month]} $year"
+                raw.replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.getDefault()) else it.toString() }
+            }
+            AggregationSpan.YEAR -> {
+                Calendar.getInstance().apply { timeInMillis = periodStartMillis }.get(Calendar.YEAR).toString()
+            }
+            else -> ""
+        }
+    }
+
+    var showDatePicker by remember { mutableStateOf(false) }
+    var showYearPicker by remember { mutableStateOf(false) }
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        IconButton(onClick = { onShift(-1) }) {
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
+        }
+        Text(
+            text = label,
+            modifier = Modifier
+                .weight(1f)
+                .clip(MaterialTheme.shapes.small)
+                .clickable {
+                    if (span == AggregationSpan.YEAR) showYearPicker = true
+                    else showDatePicker = true
+                }
+                .padding(vertical = 8.dp),
+            textAlign = TextAlign.Center,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold,
+        )
+        IconButton(onClick = { onShift(+1) }, enabled = canShiftForward) {
+            Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null)
+        }
+    }
+
+    if (showDatePicker) {
+        val cal = Calendar.getInstance().apply { timeInMillis = periodStartMillis }
+        DisposableEffect(periodStartMillis) {
+            val dialog = DatePickerDialog(
+                context,
+                { _, year, month, day ->
+                    val c = Calendar.getInstance()
+                    c.set(year, month, day, 0, 0, 0)
+                    c.set(Calendar.MILLISECOND, 0)
+                    onSetDate(c.timeInMillis)
+                },
+                cal.get(Calendar.YEAR),
+                cal.get(Calendar.MONTH),
+                cal.get(Calendar.DAY_OF_MONTH),
+            )
+            dialog.datePicker.maxDate = System.currentTimeMillis()
+            dialog.setOnDismissListener { showDatePicker = false }
+            dialog.show()
+            onDispose { if (dialog.isShowing) dialog.dismiss() }
+        }
+    }
+
+    if (showYearPicker) {
+        val currentYear = Calendar.getInstance().get(Calendar.YEAR)
+        val selectedYear = remember(periodStartMillis) {
+            Calendar.getInstance().apply { timeInMillis = periodStartMillis }.get(Calendar.YEAR)
+        }
+        OverviewYearPickerDialog(
+            selectedYear = selectedYear,
+            yearRange = (currentYear - 15)..currentYear,
+            onYearSelected = { year ->
+                val c = Calendar.getInstance()
+                c.set(year, Calendar.JANUARY, 1, 0, 0, 0)
+                c.set(Calendar.MILLISECOND, 0)
+                onSetDate(c.timeInMillis)
+                showYearPicker = false
             },
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        ChartSection(
-            title = stringResource(R.string.workoutDistance),
-            unit = instance.distanceUnitUtils.distanceUnitSystem.longDistanceUnit,
-            data = distanceData
-        )
-
-        ChartSection(
-            title = stringResource(R.string.workoutDuration),
-            unit = stringResource(R.string.timeHourShort),
-            data = durationData
-        )
-
-        ChartSection(
-            title = stringResource(R.string.workoutCount),
-            unit = null,
-            data = activitiesData
+            onDismiss = { showYearPicker = false },
         )
     }
 }
 
 @Composable
-private fun ChartSection(
-    title: String,
-    unit: String?,
-    data: BarData?
+private fun OverviewYearPickerDialog(
+    selectedYear: Int,
+    yearRange: IntRange,
+    onYearSelected: (Int) -> Unit,
+    onDismiss: () -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SectionHeader(title = title)
-        HorizontalBarChartComponent(
-            barData = data,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(200.dp),
-            onChartInit = { chart ->
-                if (unit != null) {
-                    ChartStyles.setXAxisLabel(chart, unit, chart.context)
+    val years = remember(yearRange) { yearRange.toList().reversed() }
+    val listState = rememberLazyListState()
+
+    LaunchedEffect(selectedYear) {
+        val index = years.indexOf(selectedYear)
+        if (index >= 0) listState.scrollToItem(index)
+    }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.selectYear)) },
+        text = {
+            LazyColumn(state = listState) {
+                items(years) { year ->
+                    Text(
+                        text = year.toString(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { onYearSelected(year) }
+                            .padding(vertical = 12.dp, horizontal = 8.dp),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = if (year == selectedYear) MaterialTheme.colorScheme.primary
+                        else MaterialTheme.colorScheme.onSurface,
+                    )
                 }
             }
+        },
+        confirmButton = {},
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.cancel))
+            }
+        },
+    )
+}
+
+@Composable
+private fun OverviewSummaryCard(
+    distanceText: String,
+    durationText: String,
+    workoutCount: Int,
+    energyText: String,
+) {
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.statsSummaryTitle).uppercase(),
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                SummaryKpiItem(
+                    label = stringResource(R.string.workoutDistance),
+                    value = distanceText,
+                    modifier = Modifier.weight(1f),
+                )
+                SummaryKpiItem(
+                    label = stringResource(R.string.workoutDuration),
+                    value = durationText,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                SummaryKpiItem(
+                    label = stringResource(R.string.workoutCount),
+                    value = workoutCount.toString(),
+                    modifier = Modifier.weight(1f),
+                )
+                SummaryKpiItem(
+                    label = stringResource(R.string.workoutBurnedEnergy),
+                    value = energyText,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SummaryKpiItem(
+    label: String,
+    value: String,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier) {
+        Text(
+            text = label.uppercase(),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
+        Text(
+            text = value,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+@Composable
+private fun SportBreakdownCard(
+    title: String,
+    items: List<SportMetricItem>,
+) {
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(
+                text = title.uppercase(),
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            items.forEach { item ->
+                SportBreakdownRow(item = item)
+            }
+        }
+    }
+}
+
+@Composable
+private fun SportBreakdownRow(item: SportMetricItem) {
+    val animatedFraction by animateFloatAsState(
+        targetValue = item.fraction,
+        animationSpec = spring(stiffness = Spring.StiffnessLow),
+        label = "breakdownBar",
+    )
+    val sportColor = Color(item.workoutType.color)
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Surface(
+            modifier = Modifier.size(34.dp),
+            shape = CircleShape,
+            color = sportColor,
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(
+                    painter = painterResource(WorkoutIcon.getIcon(item.workoutType.icon)),
+                    contentDescription = item.workoutType.title,
+                    tint = Color.White,
+                    modifier = Modifier.size(18.dp),
+                )
+            }
+        }
+        Spacer(Modifier.width(12.dp))
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = item.workoutType.title,
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.Medium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    text = item.formattedValue,
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+            }
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(8.dp)
+                    .clip(RoundedCornerShape(4.dp))
+                    .background(MaterialTheme.colorScheme.surfaceContainerHighest),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(animatedFraction)
+                        .fillMaxHeight()
+                        .clip(RoundedCornerShape(4.dp))
+                        .background(sportColor),
+                )
+            }
+        }
     }
 }
