@@ -16,6 +16,7 @@
 # gradle & signing
 local.properties
 keystore.properties
+osm.properties
 *.jks
 *.keystore
 

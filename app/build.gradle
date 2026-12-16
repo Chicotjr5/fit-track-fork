@@ -46,9 +46,17 @@ def releaseKeyAlias = keystoreProperties.getProperty('keyAlias') ?: System.geten
 def releaseKeyPassword = keystoreProperties.getProperty('keyPassword') ?: System.getenv('KEY_PASSWORD')
 def hasReleaseSigning = releaseStoreFilePath && file(releaseStoreFilePath).exists() && releaseStorePassword && releaseKeyAlias && releaseKeyPassword
 
-def osmRedirectScheme = (project.findProperty('OSM_REDIRECT_SCHEME') ?: System.getenv('OSM_REDIRECT_SCHEME') ?: 'fittrackfork').toString().trim()
-def osmClientId = (project.findProperty('OSM_CLIENT_ID') ?: System.getenv('OSM_CLIENT_ID') ?: '').toString().trim()
-def osmClientSecret = (project.findProperty('OSM_CLIENT_SECRET') ?: System.getenv('OSM_CLIENT_SECRET') ?: '').toString().trim()
+def osmProperties = new Properties()
+def externalOsmProps = rootProject.file('../keystore/osm.properties')
+def localOsmProps = rootProject.file('local.properties')
+if (externalOsmProps.exists()) {
+    externalOsmProps.withInputStream { osmProperties.load(it) }
+} else if (localOsmProps.exists()) {
+    localOsmProps.withInputStream { osmProperties.load(it) }
+}
+def osmRedirectScheme = (osmProperties.getProperty('OSM_REDIRECT_SCHEME') ?: project.findProperty('OSM_REDIRECT_SCHEME') ?: System.getenv('OSM_REDIRECT_SCHEME') ?: 'fittrackfork').toString().trim()
+def osmClientId = (osmProperties.getProperty('OSM_CLIENT_ID') ?: project.findProperty('OSM_CLIENT_ID') ?: System.getenv('OSM_CLIENT_ID') ?: '').toString().trim()
+def osmClientSecret = (osmProperties.getProperty('OSM_CLIENT_SECRET') ?: project.findProperty('OSM_CLIENT_SECRET') ?: System.getenv('OSM_CLIENT_SECRET') ?: '').toString().trim()
 def escapeBuildConfig = { String val -> val.replace('\\', '\\\\').replace('"', '\\"') }
 
 android {
