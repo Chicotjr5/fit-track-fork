@@ -1,0 +1,2 @@
+- Modernized remaining legacy dialogs, pickers, file share/save, GPX import, and offline map downloader to Material 3 Compose.
+- Translated README to Spanish with screenshots of calendar, statistics, and global map.

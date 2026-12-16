@@ -1,0 +1,2 @@
+- Modernizada toda la interfaz restante (exportar/compartir archivos, importar GPX, descarga de mapas y selectores de fecha, hora y métricas) a Material 3 (Jetpack Compose).
+- README traducido al español con capturas de pantalla del calendario, estadísticas y mapa global.

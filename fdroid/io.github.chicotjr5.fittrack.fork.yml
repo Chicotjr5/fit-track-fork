@@ -15,14 +15,14 @@ RepoType: git
 Repo: https://github.com/Chicotjr5/fit-track-fork.git
 
 Builds:
-  - versionName: '16.3'
-    versionCode: 1630
-    commit: v16.3-fork
+  - versionName: '16.4'
+    versionCode: 1640
+    commit: v16.4-fork
     subdir: app
     gradle:
       - yes
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
-CurrentVersion: '16.3'
-CurrentVersionCode: 1630
+CurrentVersion: '16.4'
+CurrentVersionCode: 1640
