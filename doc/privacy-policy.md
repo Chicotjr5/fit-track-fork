@@ -40,5 +40,5 @@ Because Fit-Track_Fork operates without user accounts or external servers, all d
 
 ## Source Code & Contact
 
-- **Source code:** [https://github.com/Chicotjr5/Fit-Track_Fork](https://github.com/Chicotjr5/Fit-Track_Fork)
+- **Source code:** [https://github.com/Chicotjr5/fit-track-fork](https://github.com/Chicotjr5/fit-track-fork)
 - **Maintainer contact:** Chicotjr5 — `marchm3@proton.me`

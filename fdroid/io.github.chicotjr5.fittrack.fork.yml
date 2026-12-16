@@ -4,15 +4,15 @@ Categories:
 License: GPL-3.0-or-later
 AuthorName: Chicotjr5
 AuthorEmail: marchm3@proton.me
-WebSite: https://github.com/Chicotjr5/Fit-Track_Fork
-SourceCode: https://github.com/Chicotjr5/Fit-Track_Fork
-IssueTracker: https://github.com/Chicotjr5/Fit-Track_Fork/issues
-Changelog: https://github.com/Chicotjr5/Fit-Track_Fork/releases
+WebSite: https://github.com/Chicotjr5/fit-track-fork
+SourceCode: https://github.com/Chicotjr5/fit-track-fork
+IssueTracker: https://github.com/Chicotjr5/fit-track-fork/issues
+Changelog: https://github.com/Chicotjr5/fit-track-fork/releases
 
 AutoName: Fit-Track_Fork
 
 RepoType: git
-Repo: https://github.com/Chicotjr5/Fit-Track_Fork.git
+Repo: https://github.com/Chicotjr5/fit-track-fork.git
 
 Builds:
   - versionName: '16.3'

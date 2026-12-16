@@ -166,12 +166,12 @@
         <item>joule</item>
     </string-array>
 
-    <string name="urlRepository" translatable="false">https://github.com/Chicotjr5/Fit-Track_Fork</string>
-    <string name="urlChangelog" translatable="false">https://github.com/Chicotjr5/Fit-Track_Fork/releases</string>
-    <string name="urlBugReport" translatable="false">https://github.com/Chicotjr5/Fit-Track_Fork/issues</string>
-    <string name="urlCopyrightNotices" translatable="false">https://github.com/Chicotjr5/Fit-Track_Fork/blob/fork/fit-track-fork/NOTICE.md</string>
-    <string name="urlWeblate" translatable="false">https://github.com/Chicotjr5/Fit-Track_Fork</string>
-    <string name="urlPrivacy" translatable="false">https://github.com/Chicotjr5/Fit-Track_Fork/blob/fork/fit-track-fork/doc/privacy-policy.md</string>
+    <string name="urlRepository" translatable="false">https://github.com/Chicotjr5/fit-track-fork</string>
+    <string name="urlChangelog" translatable="false">https://github.com/Chicotjr5/fit-track-fork/releases</string>
+    <string name="urlBugReport" translatable="false">https://github.com/Chicotjr5/fit-track-fork/issues</string>
+    <string name="urlCopyrightNotices" translatable="false">https://github.com/Chicotjr5/fit-track-fork/blob/fork/fit-track-fork/NOTICE.md</string>
+    <string name="urlWeblate" translatable="false">https://github.com/Chicotjr5/fit-track-fork</string>
+    <string name="urlPrivacy" translatable="false">https://github.com/Chicotjr5/fit-track-fork/blob/fork/fit-track-fork/doc/privacy-policy.md</string>
     <string name="authorName" translatable="false">Chicotjr5 (Fork Maintainer)</string>
     <string name="urlAuthor" translatable="false">https://github.com/Chicotjr5</string>
     <string name="emailAuthor" translatable="false">marchm3@proton.me</string>

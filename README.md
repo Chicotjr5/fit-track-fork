@@ -29,7 +29,7 @@ In addition to all core FitoTrack capabilities, Fit-Track_Fork introduces:
 
 ## Contact & Issues
 
-- **Fork Repository & Issue Tracker:** [https://github.com/Chicotjr5/Fit-Track_Fork](https://github.com/Chicotjr5/Fit-Track_Fork)
+- **Fork Repository & Issue Tracker:** [https://github.com/Chicotjr5/fit-track-fork](https://github.com/Chicotjr5/fit-track-fork)
 - **Fork Maintainer:** Chicotjr5 (`marchm3@proton.me`)
 - **Upstream Project:** [https://codeberg.org/jannis/FitoTrack](https://codeberg.org/jannis/FitoTrack)
 
