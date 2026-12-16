@@ -20,7 +20,6 @@
 package de.tadris.fitness.ui.statistics2
 
 import android.app.Application
-import android.app.DatePickerDialog
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -40,6 +39,8 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -47,11 +48,16 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProgressIndicatorDefaults
+import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.ZoneOffset
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -300,24 +306,44 @@ private fun TimeFrameNavigationRow(
     }
 
     if (showDatePicker) {
-        val cal = Calendar.getInstance().also { it.timeInMillis = referenceTimestamp }
-        DisposableEffect(referenceTimestamp) {
-            val dialog = DatePickerDialog(
-                context,
-                { _, year, month, day ->
-                    val c = Calendar.getInstance()
-                    c.set(year, month, day, 0, 0, 0)
-                    c.set(Calendar.MILLISECOND, 0)
-                    onSetDate(c.timeInMillis)
-                },
-                cal.get(Calendar.YEAR),
-                cal.get(Calendar.MONTH),
-                cal.get(Calendar.DAY_OF_MONTH),
-            )
-            dialog.datePicker.maxDate = System.currentTimeMillis()
-            dialog.setOnDismissListener { showDatePicker = false }
-            dialog.show()
-            onDispose { if (dialog.isShowing) dialog.dismiss() }
+        val todayUtcMillis = remember {
+            LocalDate.now().atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+        }
+        val initialUtcMillis = remember(referenceTimestamp) {
+            Instant.ofEpochMilli(referenceTimestamp)
+                .atZone(ZoneId.systemDefault()).toLocalDate()
+                .atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+        }
+        val datePickerState = rememberDatePickerState(
+            initialSelectedDateMillis = initialUtcMillis,
+            selectableDates = object : SelectableDates {
+                override fun isSelectableDate(utcTimeMillis: Long): Boolean {
+                    return utcTimeMillis <= todayUtcMillis
+                }
+            },
+        )
+        DatePickerDialog(
+            onDismissRequest = { showDatePicker = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    datePickerState.selectedDateMillis?.let { utcMillis ->
+                        val localMidnight = Instant.ofEpochMilli(utcMillis)
+                            .atZone(ZoneOffset.UTC).toLocalDate()
+                            .atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+                        onSetDate(localMidnight)
+                    }
+                    showDatePicker = false
+                }) {
+                    Text(stringResource(android.R.string.ok))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDatePicker = false }) {
+                    Text(stringResource(android.R.string.cancel))
+                }
+            },
+        ) {
+            DatePicker(state = datePickerState)
         }
     }
 

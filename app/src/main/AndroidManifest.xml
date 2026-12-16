@@ -100,7 +100,8 @@
         <activity
             android:name=".ui.ImportGpxActivity"
             android:exported="true"
-            android:label="@string/importWorkout">
+            android:label="@string/importWorkout"
+            android:theme="@style/AppThemeTranslucent">
             <intent-filter tools:ignore="AppLinkUrlError">
                 <action android:name="android.intent.action.VIEW" />
 
@@ -118,10 +119,12 @@
         </activity>
         <activity
             android:name=".ui.settings.DownloadMapsActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:theme="@style/AppThemeNoActionbar" />
         <activity
             android:name=".ui.ShareFileActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:theme="@style/AppThemeTranslucent" />
 
         <activity
             android:name=".util.osm.OAuthAuthentication"

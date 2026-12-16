@@ -20,8 +20,6 @@
 package de.tadris.fitness.ui.workout.enter
 
 import android.app.Application
-import android.app.DatePickerDialog
-import android.app.TimePickerDialog
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -35,6 +33,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -46,10 +46,15 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TimePicker
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import java.time.Instant
+import java.time.ZoneId
+import java.time.ZoneOffset
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -233,35 +238,62 @@ private fun EnterWorkoutContent(
 
 
     if (showDateDialog) {
-        val start = form.start
-        DisposableEffect(Unit) {
-            val dialog = DatePickerDialog(
-                context,
-                { _, year, month, day -> vm.setDate(year, month, day) },
-                start.get(Calendar.YEAR),
-                start.get(Calendar.MONTH),
-                start.get(Calendar.DAY_OF_MONTH),
-            )
-            dialog.setOnDismissListener { showDateDialog = false }
-            dialog.show()
-            onDispose { if (dialog.isShowing) dialog.dismiss() }
+        val initialUtcMillis = remember(form.start.timeInMillis) {
+            Instant.ofEpochMilli(form.start.timeInMillis)
+                .atZone(ZoneId.systemDefault()).toLocalDate()
+                .atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+        }
+        val datePickerState = rememberDatePickerState(initialSelectedDateMillis = initialUtcMillis)
+        DatePickerDialog(
+            onDismissRequest = { showDateDialog = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    datePickerState.selectedDateMillis?.let { utcMillis ->
+                        val localDate = Instant.ofEpochMilli(utcMillis)
+                            .atZone(ZoneOffset.UTC).toLocalDate()
+                        vm.setDate(localDate.year, localDate.monthValue - 1, localDate.dayOfMonth)
+                    }
+                    showDateDialog = false
+                }) {
+                    Text(stringResource(android.R.string.ok))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDateDialog = false }) {
+                    Text(stringResource(android.R.string.cancel))
+                }
+            },
+        ) {
+            DatePicker(state = datePickerState)
         }
     }
 
     if (showTimeDialog) {
         val start = form.start
-        DisposableEffect(Unit) {
-            val dialog = TimePickerDialog(
-                context,
-                { _, hour, minute -> vm.setTime(hour, minute) },
-                start.get(Calendar.HOUR_OF_DAY),
-                start.get(Calendar.MINUTE),
-                true,
-            )
-            dialog.setOnDismissListener { showTimeDialog = false }
-            dialog.show()
-            onDispose { if (dialog.isShowing) dialog.dismiss() }
-        }
+        val timePickerState = rememberTimePickerState(
+            initialHour = start.get(Calendar.HOUR_OF_DAY),
+            initialMinute = start.get(Calendar.MINUTE),
+            is24Hour = true,
+        )
+        AlertDialog(
+            onDismissRequest = { showTimeDialog = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    vm.setTime(timePickerState.hour, timePickerState.minute)
+                    showTimeDialog = false
+                }) {
+                    Text(stringResource(android.R.string.ok))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showTimeDialog = false }) {
+                    Text(stringResource(android.R.string.cancel))
+                }
+            },
+            text = {
+                TimePicker(state = timePickerState)
+            },
+        )
     }
 
     if (showDurationDialog) {
