@@ -28,8 +28,11 @@ import android.hardware.SensorManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import android.util.Log
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.app.ActivityCompat
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -78,11 +81,16 @@ fun StepsSettingsScreen(
             .getDefaultSensor(Sensor.TYPE_STEP_COUNTER) != null
     }
 
-    var showPermissionDeniedDialog by remember { mutableStateOf(false) }
-    var showLocationPermissionDeniedDialog by remember { mutableStateOf(false) }
-    var showBackgroundLocationDeniedDialog by remember { mutableStateOf(false) }
-    var showBackgroundLocationDisclosureDialog by remember { mutableStateOf(false) }
-    var showGoalDialog by remember { mutableStateOf(false) }
+    val activity = LocalActivity.current
+
+    var showPermissionDeniedDialog by rememberSaveable { mutableStateOf(false) }
+    var canRetryStepPermission by rememberSaveable { mutableStateOf(false) }
+    var showLocationPermissionDeniedDialog by rememberSaveable { mutableStateOf(false) }
+    var canRetryLocationPermission by rememberSaveable { mutableStateOf(false) }
+    var showBackgroundLocationDeniedDialog by rememberSaveable { mutableStateOf(false) }
+    var canRetryBackgroundLocationPermission by rememberSaveable { mutableStateOf(false) }
+    var showBackgroundLocationDisclosureDialog by rememberSaveable { mutableStateOf(false) }
+    var showGoalDialog by rememberSaveable { mutableStateOf(false) }
 
     val backgroundLocationPermissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -90,6 +98,12 @@ fun StepsSettingsScreen(
         if (granted) {
             vm.setAutoStartRecordingEnabled(true)
         } else {
+            canRetryBackgroundLocationPermission = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
+                activity != null &&
+                ActivityCompat.shouldShowRequestPermissionRationale(
+                    activity,
+                    Manifest.permission.ACCESS_BACKGROUND_LOCATION
+                )
             showBackgroundLocationDeniedDialog = true
         }
     }
@@ -111,6 +125,10 @@ fun StepsSettingsScreen(
                 vm.setAutoStartRecordingEnabled(true)
             }
         } else {
+            canRetryLocationPermission = activity != null && (
+                ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.ACCESS_FINE_LOCATION) ||
+                    ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.ACCESS_COARSE_LOCATION)
+                )
             showLocationPermissionDeniedDialog = true
         }
     }
@@ -135,15 +153,21 @@ fun StepsSettingsScreen(
 
     val permissionsLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
-    ) { results ->
-        val activityRecognitionGranted =
-            results[Manifest.permission.ACTIVITY_RECOGNITION] ?: true
-        if (activityRecognitionGranted) {
-            ContextCompat.startForegroundService(
+    ) { _ ->
+        val activityRecognitionGranted = Build.VERSION.SDK_INT < Build.VERSION_CODES.Q ||
+            ContextCompat.checkSelfPermission(
                 context,
-                Intent(context, StepTrackingService::class.java)
-            )
+                Manifest.permission.ACTIVITY_RECOGNITION
+            ) == PackageManager.PERMISSION_GRANTED
+        if (activityRecognitionGranted) {
+            startStepTrackingServiceSafely(context)
         } else {
+            canRetryStepPermission = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
+                activity != null &&
+                ActivityCompat.shouldShowRequestPermissionRationale(
+                    activity,
+                    Manifest.permission.ACTIVITY_RECOGNITION
+                )
             showPermissionDeniedDialog = true
         }
     }
@@ -162,10 +186,7 @@ fun StepsSettingsScreen(
         }
 
         if (toRequest.isEmpty()) {
-            ContextCompat.startForegroundService(
-                context,
-                Intent(context, StepTrackingService::class.java)
-            )
+            startStepTrackingServiceSafely(context)
         } else {
             permissionsLauncher.launch(toRequest.toTypedArray())
         }
@@ -190,12 +211,16 @@ fun StepsSettingsScreen(
             confirmButton = {
                 TextButton(onClick = {
                     showPermissionDeniedDialog = false
-                    val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-                        data = Uri.fromParts("package", context.packageName, null)
+                    if (canRetryStepPermission) {
+                        startTracking()
+                    } else {
+                        val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                            data = Uri.fromParts("package", context.packageName, null)
+                        }
+                        context.startActivity(intent)
                     }
-                    context.startActivity(intent)
                 }) {
-                    Text(stringResource(R.string.openSettings))
+                    Text(stringResource(if (canRetryStepPermission) R.string.okay else R.string.openSettings))
                 }
             },
             dismissButton = {
@@ -214,12 +239,21 @@ fun StepsSettingsScreen(
             confirmButton = {
                 TextButton(onClick = {
                     showLocationPermissionDeniedDialog = false
-                    val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-                        data = Uri.fromParts("package", context.packageName, null)
+                    if (canRetryLocationPermission) {
+                        locationPermissionLauncher.launch(
+                            arrayOf(
+                                Manifest.permission.ACCESS_FINE_LOCATION,
+                                Manifest.permission.ACCESS_COARSE_LOCATION
+                            )
+                        )
+                    } else {
+                        val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                            data = Uri.fromParts("package", context.packageName, null)
+                        }
+                        context.startActivity(intent)
                     }
-                    context.startActivity(intent)
                 }) {
-                    Text(stringResource(R.string.openSettings))
+                    Text(stringResource(if (canRetryLocationPermission) R.string.okay else R.string.openSettings))
                 }
             },
             dismissButton = {
@@ -261,12 +295,16 @@ fun StepsSettingsScreen(
             confirmButton = {
                 TextButton(onClick = {
                     showBackgroundLocationDeniedDialog = false
-                    val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-                        data = Uri.fromParts("package", context.packageName, null)
+                    if (canRetryBackgroundLocationPermission && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                        backgroundLocationPermissionLauncher.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
+                    } else {
+                        val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                            data = Uri.fromParts("package", context.packageName, null)
+                        }
+                        context.startActivity(intent)
                     }
-                    context.startActivity(intent)
                 }) {
-                    Text(stringResource(R.string.openSettings))
+                    Text(stringResource(if (canRetryBackgroundLocationPermission) R.string.okay else R.string.openSettings))
                 }
             },
             dismissButton = {
@@ -378,4 +416,17 @@ internal fun StepGoalDialog(
             }
         },
     )
+}
+
+private fun startStepTrackingServiceSafely(context: Context) {
+    try {
+        ContextCompat.startForegroundService(
+            context,
+            Intent(context, StepTrackingService::class.java)
+        )
+    } catch (e: SecurityException) {
+        Log.w("StepsSettingsScreen", "Cannot start StepTrackingService", e)
+    } catch (e: IllegalStateException) {
+        Log.w("StepsSettingsScreen", "Cannot start StepTrackingService", e)
+    }
 }

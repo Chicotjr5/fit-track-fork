@@ -97,7 +97,14 @@ class ShareFileActivity : AppCompatActivity() {
             finish()
             return
         }
-        fileUri = Uri.parse(rawUri)
+        val parsedUri = Uri.parse(rawUri)
+        if (parsedUri.scheme != android.content.ContentResolver.SCHEME_CONTENT ||
+            parsedUri.authority != "$packageName.fileprovider"
+        ) {
+            finish()
+            return
+        }
+        fileUri = parsedUri
 
         setContent {
             FitoTrackTheme {

@@ -19,14 +19,19 @@
 
 package de.tadris.fitness.ui
 
+import android.content.ContentResolver
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
 import android.widget.Toast
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -35,6 +40,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -42,15 +48,81 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.ViewModel
 import de.tadris.fitness.R
 import de.tadris.fitness.ui.theme.FitoTrackTheme
 import de.tadris.fitness.util.FitoTrackThemes
 import de.tadris.fitness.util.export.IOHelper
+import java.io.File
+
+class ImportGpxViewModel : ViewModel() {
+
+    var isImporting by mutableStateOf(false)
+        private set
+    var errorMessage by mutableStateOf<String?>(null)
+        private set
+    var importSucceeded by mutableStateOf(false)
+        private set
+
+    private var started = false
+    private val mainHandler = Handler(Looper.getMainLooper())
+
+    fun startImport(appContext: Context, uri: Uri) {
+        if (started) return
+        started = true
+        isImporting = true
+
+        Thread {
+            try {
+                validateImportUri(appContext, uri)
+                val stream = appContext.contentResolver.openInputStream(uri)
+                    ?: throw IllegalStateException("Unable to open GPX stream")
+                stream.use { input ->
+                    IOHelper.GpxImporter.importWorkout(appContext, input)
+                }
+                mainHandler.post {
+                    isImporting = false
+                    importSucceeded = true
+                }
+            } catch (e: SecurityException) {
+                Log.e("ImportGpx", "Rejected GPX import URI", e)
+                mainHandler.post {
+                    isImporting = false
+                    errorMessage = appContext.getString(R.string.errorImportFailed)
+                }
+            } catch (e: Exception) {
+                Log.e("ImportGpx", "Import failed", e)
+                mainHandler.post {
+                    isImporting = false
+                    errorMessage = appContext.getString(R.string.errorImportFailed)
+                }
+            }
+        }.start()
+    }
+
+    private fun validateImportUri(appContext: Context, uri: Uri) {
+        when (uri.scheme) {
+            ContentResolver.SCHEME_CONTENT -> return
+            ContentResolver.SCHEME_FILE -> {
+                val path = uri.path ?: throw SecurityException("Missing file path")
+                val targetCanonical = File(path).canonicalPath
+                val forbiddenRoots = listOfNotNull(
+                    appContext.filesDir?.canonicalPath,
+                    appContext.cacheDir?.canonicalPath,
+                    appContext.dataDir?.canonicalPath,
+                )
+                if (forbiddenRoots.any { root -> targetCanonical == root || targetCanonical.startsWith("$root/") }) {
+                    throw SecurityException("Access to private app directory is forbidden")
+                }
+            }
+            else -> throw SecurityException("Unsupported URI scheme: ${uri.scheme}")
+        }
+    }
+}
 
 class ImportGpxActivity : AppCompatActivity() {
 
-    private var isImporting by mutableStateOf(false)
-    private var errorMessage by mutableStateOf<String?>(null)
+    private val vm: ImportGpxViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         FitoTrackThemes(this).updateDarkModeSetting()
@@ -78,8 +150,16 @@ class ImportGpxActivity : AppCompatActivity() {
 
         setContent {
             FitoTrackTheme {
+                LaunchedEffect(vm.importSucceeded) {
+                    if (vm.importSucceeded) {
+                        Toast.makeText(this@ImportGpxActivity, R.string.workoutImported, Toast.LENGTH_SHORT).show()
+                        startActivity(Intent(this@ImportGpxActivity, MainActivity::class.java))
+                        finish()
+                    }
+                }
+
                 when {
-                    isImporting -> {
+                    vm.isImporting -> {
                         AlertDialog(
                             onDismissRequest = {},
                             title = { Text(stringResource(R.string.importWorkout)) },
@@ -96,20 +176,12 @@ class ImportGpxActivity : AppCompatActivity() {
                             confirmButton = {},
                         )
                     }
-                    errorMessage != null -> {
+                    vm.errorMessage != null -> {
                         AlertDialog(
                             onDismissRequest = { finish() },
                             title = { Text(stringResource(R.string.error)) },
                             text = {
-                                Text(
-                                    buildString {
-                                        append(stringResource(R.string.errorImportFailed))
-                                        errorMessage?.takeIf { it.isNotBlank() }?.let {
-                                            append("\n\n")
-                                            append(it)
-                                        }
-                                    }
-                                )
+                                Text(vm.errorMessage ?: stringResource(R.string.errorImportFailed))
                             },
                             confirmButton = {
                                 TextButton(onClick = { finish() }) {
@@ -122,31 +194,6 @@ class ImportGpxActivity : AppCompatActivity() {
             }
         }
 
-        importFile(file)
-    }
-
-    private fun importFile(uri: Uri) {
-        isImporting = true
-        Thread {
-            try {
-                val stream = contentResolver.openInputStream(uri)
-                    ?: throw IllegalStateException("Unable to open GPX stream")
-                stream.use { input ->
-                    IOHelper.GpxImporter.importWorkout(applicationContext, input)
-                }
-                runOnUiThread {
-                    isImporting = false
-                    Toast.makeText(this, R.string.workoutImported, Toast.LENGTH_SHORT).show()
-                    startActivity(Intent(this, MainActivity::class.java))
-                    finish()
-                }
-            } catch (e: Exception) {
-                Log.e("ImportGpx", "Import failed", e)
-                runOnUiThread {
-                    isImporting = false
-                    errorMessage = e.message ?: e.javaClass.simpleName
-                }
-            }
-        }.start()
+        vm.startImport(applicationContext, file)
     }
 }

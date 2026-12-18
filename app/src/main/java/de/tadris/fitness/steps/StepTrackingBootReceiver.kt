@@ -25,8 +25,9 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
+import android.util.Log
 import androidx.core.content.ContextCompat
-import de.tadris.fitness.Instance
+import androidx.preference.PreferenceManager
 
 class StepTrackingBootReceiver : BroadcastReceiver() {
 
@@ -34,8 +35,8 @@ class StepTrackingBootReceiver : BroadcastReceiver() {
         val action = intent.action ?: return
         if (action != Intent.ACTION_BOOT_COMPLETED && action != Intent.ACTION_MY_PACKAGE_REPLACED) return
 
-        val prefs = Instance.getInstance(context).userPreferences
-        if (!prefs.stepTrackingEnabled) return
+        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
+        if (!prefs.getBoolean("stepTrackingEnabled", false)) return
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
             ContextCompat.checkSelfPermission(
@@ -46,9 +47,15 @@ class StepTrackingBootReceiver : BroadcastReceiver() {
             return
         }
 
-        ContextCompat.startForegroundService(
-            context,
-            Intent(context, StepTrackingService::class.java)
-        )
+        try {
+            ContextCompat.startForegroundService(
+                context,
+                Intent(context, StepTrackingService::class.java)
+            )
+        } catch (e: SecurityException) {
+            Log.w("StepTrackingBoot", "Cannot start StepTrackingService", e)
+        } catch (e: IllegalStateException) {
+            Log.w("StepTrackingBoot", "Cannot start StepTrackingService", e)
+        }
     }
 }

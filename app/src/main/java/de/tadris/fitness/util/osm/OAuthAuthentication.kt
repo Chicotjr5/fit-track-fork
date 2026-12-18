@@ -23,7 +23,10 @@ import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.os.Bundle
+import android.util.Base64
 import android.widget.Toast
+import java.security.MessageDigest
+import java.security.SecureRandom
 import androidx.browser.customtabs.CustomTabsIntent
 import androidx.core.content.edit
 import androidx.core.net.toUri
@@ -135,6 +138,23 @@ class OAuthAuthentication : FitoTrackActivity() {
 
     private fun handleIntent(intent: Intent) {
         val data = intent.data ?: return
+        val expectedUri = BuildConfig.OSM_REDIRECT_URI.toUri()
+        if (data.scheme != expectedUri.scheme || data.host != expectedUri.host) {
+            setResult(RESULT_CANCELED)
+            finishAndReset()
+            return
+        }
+
+        val expectedState = preferences.getString("oauthState", null)
+        val returnedState = data.getQueryParameter("state")
+        preferences.edit { remove("oauthState") }
+        if (expectedState == null || returnedState == null ||
+            !MessageDigest.isEqual(expectedState.toByteArray(), returnedState.toByteArray())
+        ) {
+            setResult(RESULT_CANCELED)
+            finishAndReset()
+            return
+        }
 
         val code = data.getQueryParameter("code")
         if (code != null) {
@@ -161,6 +181,7 @@ class OAuthAuthentication : FitoTrackActivity() {
     }
 
     fun finishAndReset() {
+        preferences.edit { remove("oauthState") }
         resetCustomTabState(this)
         finish()
     }
@@ -181,8 +202,11 @@ class OAuthAuthentication : FitoTrackActivity() {
         }
     }
 
-    private fun getAuthorizationUrl() : String {
-        return oauthService.authorizationUrl
+    private fun getAuthorizationUrl(): String {
+        val bytes = ByteArray(16).apply { SecureRandom().nextBytes(this) }
+        val state = Base64.encodeToString(bytes, Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING)
+        preferences.edit { putString("oauthState", state) }
+        return oauthService.getAuthorizationUrl(state)
     }
 
     companion object {
