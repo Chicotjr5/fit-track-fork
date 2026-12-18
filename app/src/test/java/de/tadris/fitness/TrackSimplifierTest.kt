@@ -85,4 +85,24 @@ class TrackSimplifierTest {
         val offDist = TrackSimplifier.distancePointToSegmentMeters(off, a, b)
         assertTrue("Expected ~111m, got $offDist", offDist in 105.0..118.0)
     }
+
+    @Test
+    fun simplifyTrack_handlesInvalidMaxPointsAndDuplicatesAndZeroDiagonal() {
+        val p1 = LatLong(42.34, -3.70)
+        val p2 = LatLong(42.35, -3.69)
+        val p3 = LatLong(42.36, -3.68)
+        val track = listOf(p1, p2, p3)
+
+        // maxPoints < 2 returns input unchanged
+        assertEquals(track, TrackSimplifier.simplifyTrack(track, maxPoints = 1))
+        assertEquals(track, TrackSimplifier.simplifyTrack(track, maxPoints = 0))
+
+        // Consecutive duplicates collapse so deduped.size <= maxPoints
+        val withDuplicates = listOf(p1, p1, p2, p2, p3, p3)
+        assertEquals(listOf(p1, p2, p3), TrackSimplifier.simplifyTrack(withDuplicates, maxPoints = 3))
+
+        // All identical coordinates (>2) dedupes to single point without crashing
+        val allSame = listOf(p1, p1, p1, p1)
+        assertEquals(listOf(p1), TrackSimplifier.simplifyTrack(allSame, maxPoints = 2))
+    }
 }

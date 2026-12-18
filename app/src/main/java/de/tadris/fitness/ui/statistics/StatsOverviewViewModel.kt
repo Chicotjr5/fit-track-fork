@@ -24,8 +24,11 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import de.tadris.fitness.Instance
 import de.tadris.fitness.data.Workout
+import de.tadris.fitness.data.WorkoutDao
 import de.tadris.fitness.data.WorkoutType
+import de.tadris.fitness.data.preferences.UserPreferences
 import de.tadris.fitness.stats.aggregation.AggregationSpan
+import de.tadris.fitness.util.unit.DistanceUnitUtils
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -58,11 +61,19 @@ data class StatsOverviewUiState(
     val countBreakdown: List<SportMetricItem> = emptyList(),
 )
 
-class StatsOverviewViewModel(app: Application) : AndroidViewModel(app) {
+class StatsOverviewViewModel internal constructor(
+    app: Application,
+    private val workoutDao: WorkoutDao,
+    private val prefs: UserPreferences,
+    private val distanceUnitUtilsProvider: () -> DistanceUnitUtils,
+) : AndroidViewModel(app) {
 
-    private val instance = Instance.getInstance(app)
-    private val workoutDao = instance.db.workoutDao()
-    private val prefs = instance.userPreferences
+    constructor(app: Application) : this(
+        app = app,
+        workoutDao = Instance.getInstance(app).db.workoutDao(),
+        prefs = Instance.getInstance(app).userPreferences,
+        distanceUnitUtilsProvider = { Instance.getInstance(app).distanceUnitUtils },
+    )
 
     private val _selectedSpan = MutableStateFlow(
         (prefs.statisticsAggregationSpan ?: AggregationSpan.MONTH).let {
@@ -143,7 +154,7 @@ class StatsOverviewViewModel(app: Application) : AndroidViewModel(app) {
             inPeriod.first { it.workoutTypeId == id }.getWorkoutType(app)
         }
 
-        val distanceUtils = instance.distanceUnitUtils
+        val distanceUtils = distanceUnitUtilsProvider()
 
         val distanceEntries = byType.mapNotNull { (typeId, list) ->
             val sum = list.sumOf { it.distance }

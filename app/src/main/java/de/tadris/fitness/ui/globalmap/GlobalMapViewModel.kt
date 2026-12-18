@@ -24,6 +24,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import de.tadris.fitness.Instance
 import de.tadris.fitness.data.Workout
+import de.tadris.fitness.data.WorkoutDao
 import de.tadris.fitness.data.WorkoutType
 import de.tadris.fitness.data.preferences.UserPreferences
 import de.tadris.fitness.ui.calendar.CalendarThresholds
@@ -82,11 +83,17 @@ data class GlobalMapUiState(
     val fitRequestVersion: Int = 0,
 )
 
-class GlobalMapViewModel(app: Application) : AndroidViewModel(app) {
+class GlobalMapViewModel internal constructor(
+    app: Application,
+    private val workoutDao: WorkoutDao,
+    private val prefs: UserPreferences,
+) : AndroidViewModel(app) {
 
-    private val instance = Instance.getInstance(app)
-    private val workoutDao = instance.db.workoutDao()
-    private val prefs = instance.userPreferences
+    constructor(app: Application) : this(
+        app = app,
+        workoutDao = Instance.getInstance(app).db.workoutDao(),
+        prefs = Instance.getInstance(app).userPreferences,
+    )
 
     private val _tracksCache = MutableStateFlow<Map<Long, GlobalMapTrack>?>(null)
     private val _selectedMonth = MutableStateFlow<YearMonth?>(null)

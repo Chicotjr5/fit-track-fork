@@ -10,6 +10,7 @@ import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneId
+import java.util.Calendar
 
 class CalendarLogicTest {
 
@@ -81,5 +82,55 @@ class CalendarLogicTest {
 
         // Sunday start -> Tuesday has 2 leading blank cells (Sun, Mon)
         assertEquals(2, CalendarLogic.firstDayOffset(ym, DayOfWeek.SUNDAY))
+    }
+
+    @Test
+    fun calendarFirstDayToDayOfWeek_mapsAllDaysAndDefaultsToMonday() {
+        assertEquals(DayOfWeek.SUNDAY, CalendarLogic.calendarFirstDayToDayOfWeek(Calendar.SUNDAY))
+        assertEquals(DayOfWeek.MONDAY, CalendarLogic.calendarFirstDayToDayOfWeek(Calendar.MONDAY))
+        assertEquals(DayOfWeek.TUESDAY, CalendarLogic.calendarFirstDayToDayOfWeek(Calendar.TUESDAY))
+        assertEquals(DayOfWeek.WEDNESDAY, CalendarLogic.calendarFirstDayToDayOfWeek(Calendar.WEDNESDAY))
+        assertEquals(DayOfWeek.THURSDAY, CalendarLogic.calendarFirstDayToDayOfWeek(Calendar.THURSDAY))
+        assertEquals(DayOfWeek.FRIDAY, CalendarLogic.calendarFirstDayToDayOfWeek(Calendar.FRIDAY))
+        assertEquals(DayOfWeek.SATURDAY, CalendarLogic.calendarFirstDayToDayOfWeek(Calendar.SATURDAY))
+        assertEquals(DayOfWeek.MONDAY, CalendarLogic.calendarFirstDayToDayOfWeek(-99))
+    }
+
+    @Test
+    fun buildMonthCells_assignsMidnightCrossingWorkoutToStartDate() {
+        val zone = ZoneId.of("UTC")
+        val ym = YearMonth.of(2026, 12)
+        val dec10 = LocalDate.of(2026, 12, 10)
+        val dec11 = LocalDate.of(2026, 12, 11)
+        val startMs = dec10.atTime(23, 45).atZone(zone).toInstant().toEpochMilli()
+        val durationMs = 40 * 60_000L
+        val overnight = Workout(
+            id = 99L,
+            uuid = "uuid-99",
+            start = startMs,
+            end = startMs + durationMs,
+            activeDuration = durationMs,
+            comment = null,
+            distance = 6000.0,
+            repetitions = 0,
+            energy = 400_000.0,
+            workoutTypeId = "running",
+            intervalSetUsedId = -1L,
+        )
+
+        val cells = CalendarLogic.buildMonthCells(
+            yearMonth = ym,
+            workouts = listOf(overnight),
+            today = dec11,
+            firstDayOfWeek = DayOfWeek.MONDAY,
+            thresholds = CalendarThresholds(30, 60),
+            zoneId = zone,
+        )
+
+        val dec10Cell = cells.first { it.date == dec10 }
+        val dec11Cell = cells.first { it.date == dec11 }
+        assertEquals(1, dec10Cell.workouts.size)
+        assertEquals(DurationTier.MEDIUM, dec10Cell.totalDurationTier)
+        assertEquals(0, dec11Cell.workouts.size)
     }
 }

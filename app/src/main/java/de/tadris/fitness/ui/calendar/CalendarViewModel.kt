@@ -24,6 +24,8 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import de.tadris.fitness.Instance
 import de.tadris.fitness.data.Workout
+import de.tadris.fitness.data.WorkoutDao
+import de.tadris.fitness.data.preferences.UserPreferences
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -47,11 +49,17 @@ data class CalendarUiState(
     val monthlyActiveDurationMs: Long = 0L,
 )
 
-class CalendarViewModel(app: Application) : AndroidViewModel(app) {
+class CalendarViewModel internal constructor(
+    app: Application,
+    private val workoutDao: WorkoutDao,
+    private val prefs: UserPreferences,
+) : AndroidViewModel(app) {
 
-    private val instance = Instance.getInstance(app)
-    private val workoutDao = instance.db.workoutDao()
-    private val prefs = instance.userPreferences
+    constructor(app: Application) : this(
+        app = app,
+        workoutDao = Instance.getInstance(app).db.workoutDao(),
+        prefs = Instance.getInstance(app).userPreferences,
+    )
 
     private val _currentMonth = MutableStateFlow(YearMonth.now())
     private val _selectedDate = MutableStateFlow<LocalDate?>(null)
