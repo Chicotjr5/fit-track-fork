@@ -1,0 +1,3 @@
+- Fixed boot receiver main-thread DB initialization and hardened foreground service start & permission rationale flows.
+- Added CSRF state validation to OSM OAuth2 callback, URI scheme checks on GPX import, and FileProvider authority validation on file share.
+- Improved Compose performance, landscape window insets, and rotation state preservation across fork screens, plus injectable fork ViewModels and expanded unit tests.

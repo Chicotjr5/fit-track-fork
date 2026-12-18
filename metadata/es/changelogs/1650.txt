@@ -1,0 +1,3 @@
+- Corregida la inicialización de base de datos en el hilo principal al arrancar (`StepTrackingBootReceiver`) y endurecido el inicio del servicio de pasos y los flujos de permisos.
+- Añadida validación anti-CSRF (`state`) en el callback OAuth2 de OpenStreetMap, validación de esquema URI al importar GPX y comprobación de autoridad `FileProvider` al compartir archivos.
+- Mejorado el rendimiento de Compose, insets horizontales y conservación de estado al rotar en pantallas del fork, además de desacoplar los ViewModels del fork y ampliar los tests unitarios.
