@@ -120,7 +120,8 @@
         <activity
             android:name=".ui.settings.DownloadMapsActivity"
             android:exported="false"
-            android:theme="@style/AppThemeNoActionbar" />
+            android:theme="@style/AppThemeNoActionbar"
+            android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".ui.ShareFileActivity"
             android:exported="false"

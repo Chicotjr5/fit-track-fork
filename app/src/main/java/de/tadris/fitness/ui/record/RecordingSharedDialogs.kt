@@ -98,7 +98,11 @@ fun RecordingSharedDialogs(vm: RecordingViewModel, workoutType: WorkoutType) {
             onDismissRequest = { vm.dismissSelectInfoDialog() },
             text = {
                 LazyColumn {
-                    items(informationList) { info ->
+                    items(
+                        items = informationList,
+                        key = { it.getTitle() },
+                        contentType = { "info_item" },
+                    ) { info ->
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()

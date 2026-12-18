@@ -30,7 +30,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -70,10 +69,13 @@ import java.time.ZoneOffset
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -238,8 +240,8 @@ private fun OverviewTimeNavigationRow(
         }
     }
 
-    var showDatePicker by remember { mutableStateOf(false) }
-    var showYearPicker by remember { mutableStateOf(false) }
+    var showDatePicker by rememberSaveable { mutableStateOf(false) }
+    var showYearPicker by rememberSaveable { mutableStateOf(false) }
 
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -349,7 +351,7 @@ private fun OverviewYearPickerDialog(
         title = { Text(stringResource(R.string.selectYear)) },
         text = {
             LazyColumn(state = listState) {
-                items(years) { year ->
+                items(years, key = { it }, contentType = { "year_item" }) { year ->
                     Text(
                         text = year.toString(),
                         modifier = Modifier
@@ -473,7 +475,7 @@ private fun SportBreakdownCard(
 
 @Composable
 private fun SportBreakdownRow(item: SportMetricItem) {
-    val animatedFraction by animateFloatAsState(
+    val animatedFractionState = animateFloatAsState(
         targetValue = item.fraction,
         animationSpec = spring(stiffness = Spring.StiffnessLow),
         label = "breakdownBar",
@@ -529,16 +531,19 @@ private fun SportBreakdownRow(item: SportMetricItem) {
                     .fillMaxWidth()
                     .height(8.dp)
                     .clip(RoundedCornerShape(4.dp))
-                    .background(MaterialTheme.colorScheme.surfaceContainerHighest),
-            ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth(animatedFraction)
-                        .fillMaxHeight()
-                        .clip(RoundedCornerShape(4.dp))
-                        .background(sportColor),
-                )
-            }
+                    .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                    .drawBehind {
+                        val fraction = animatedFractionState.value.coerceIn(0f, 1f)
+                        if (fraction > 0f) {
+                            val corner = 4.dp.toPx()
+                            drawRoundRect(
+                                color = sportColor,
+                                size = size.copy(width = size.width * fraction),
+                                cornerRadius = CornerRadius(corner, corner),
+                            )
+                        }
+                    },
+            )
         }
     }
 }

@@ -34,13 +34,16 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -81,6 +84,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -123,6 +127,11 @@ import java.util.Locale
 private class GlobalMapHolder {
     var layer: MultiTrackMapLayer? = null
     var lastFitVersion: Int = -1
+    var lastTracks: List<GlobalMapTrack>? = null
+    var lastSelectedIds: List<Long>? = null
+    var lastPrimaryColorArgb: Int = 0
+    var lastColoringMode: GlobalMapColoringMode? = null
+    var lastTrackStyle: String? = null
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -159,10 +168,10 @@ fun GlobalMapScreen(
         }
     }
 
-    var noticeDismissed by remember(state.selectedMonth, state.selectedWorkoutTypeId) {
+    var noticeDismissed by rememberSaveable(state.selectedMonth, state.selectedWorkoutTypeId) {
         mutableStateOf(false)
     }
-    var showColoringMenu by remember { mutableStateOf(false) }
+    var showColoringMenu by rememberSaveable { mutableStateOf(false) }
 
     BottomSheetScaffold(
         scaffoldState = scaffoldState,
@@ -274,6 +283,7 @@ fun GlobalMapScreen(
                     modifier = Modifier
                         .align(Alignment.TopStart)
                         .fillMaxWidth()
+                        .windowInsetsPadding(contentWindowInsets.only(WindowInsetsSides.Horizontal))
                         .padding(horizontal = 12.dp, vertical = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
@@ -413,13 +423,25 @@ private fun GlobalMapCanvas(
         },
         update = { mapView ->
             val layer = holder.layer ?: return@AndroidView
-            layer.updateState(
-                tracks = tracks,
-                selectedIds = selectedIds,
-                primaryColorArgb = primaryColorArgb,
-                coloringMode = coloringMode,
-                trackStyle = trackStyle,
-            )
+            val stateChanged = holder.lastTracks !== tracks ||
+                holder.lastSelectedIds !== selectedIds ||
+                holder.lastPrimaryColorArgb != primaryColorArgb ||
+                holder.lastColoringMode != coloringMode ||
+                holder.lastTrackStyle != trackStyle
+            if (stateChanged) {
+                holder.lastTracks = tracks
+                holder.lastSelectedIds = selectedIds
+                holder.lastPrimaryColorArgb = primaryColorArgb
+                holder.lastColoringMode = coloringMode
+                holder.lastTrackStyle = trackStyle
+                layer.updateState(
+                    tracks = tracks,
+                    selectedIds = selectedIds,
+                    primaryColorArgb = primaryColorArgb,
+                    coloringMode = coloringMode,
+                    trackStyle = trackStyle,
+                )
+            }
             if (holder.lastFitVersion != fitRequestVersion && tracks.isNotEmpty()) {
                 holder.lastFitVersion = fitRequestVersion
                 fitMapToLayerBounds(mapView, layer)
@@ -458,8 +480,8 @@ private fun MapFilterStrip(
     onSelectSport: (String?) -> Unit,
     onShowAll: () -> Unit,
 ) {
-    var monthMenuExpanded by remember { mutableStateOf(false) }
-    var sportMenuExpanded by remember { mutableStateOf(false) }
+    var monthMenuExpanded by rememberSaveable { mutableStateOf(false) }
+    var sportMenuExpanded by rememberSaveable { mutableStateOf(false) }
 
     val monthLabel = state.selectedMonth?.let { formatYearMonth(it) }
         ?: stringResource(R.string.mapAllMonths)
@@ -804,13 +826,21 @@ private fun RoutesSheetContent(
 
         HorizontalDivider(modifier = Modifier.padding(top = 4.dp))
 
+        val selectedIndexMap = remember(state.selectedWorkoutIds) {
+            state.selectedWorkoutIds.withIndex().associate { (i, id) -> id to i }
+        }
+
         LazyColumn(
             modifier = Modifier.fillMaxWidth(),
             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            items(state.filteredWorkouts, key = { it.id }) { workout ->
-                val selectedIdx = state.selectedWorkoutIds.indexOf(workout.id)
+            items(
+                items = state.filteredWorkouts,
+                key = { it.id },
+                contentType = { "route_item" },
+            ) { workout ->
+                val selectedIdx = selectedIndexMap[workout.id] ?: -1
                 val isSelected = selectedIdx >= 0
                 val dotColor = if (state.selectedWorkoutIds.size > 1 && isSelected) {
                     multiRouteColors[selectedIdx % multiRouteColors.size]

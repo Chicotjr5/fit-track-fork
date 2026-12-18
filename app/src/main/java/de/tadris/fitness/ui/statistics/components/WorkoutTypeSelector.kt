@@ -68,7 +68,7 @@ fun WorkoutTypeSelector(
         modifier = modifier,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        item(key = "all") {
+        item(key = "all", contentType = "all_chip") {
             FilterChip(
                 selected = isAllSelected,
                 onClick = {
@@ -85,7 +85,7 @@ fun WorkoutTypeSelector(
             )
         }
 
-        items(activeTypes, key = { it.id }) { type ->
+        items(activeTypes, key = { it.id }, contentType = { "workout_type_chip" }) { type ->
             val selected = selectedSingleId == type.id
             FilterChip(
                 selected = selected,
