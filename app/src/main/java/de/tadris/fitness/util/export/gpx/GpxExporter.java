@@ -48,11 +48,11 @@ import de.tadris.fitness.util.export.gpx.model.TrackSegment;
 
 public class GpxExporter implements IWorkoutExporter {
 
-    @SuppressLint("SimpleDateFormat") // This has nothing to do with localization
-    public final SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS");
+    private static final java.time.format.DateTimeFormatter ISO_FORMATTER =
+            java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'")
+                    .withZone(java.time.ZoneOffset.UTC);
 
     public GpxExporter() {
-        formatter.setTimeZone(TimeZone.getTimeZone("UTC"));
     }
 
     @Override
@@ -86,13 +86,19 @@ public class GpxExporter implements IWorkoutExporter {
         TrackSegment segment = new TrackSegment();
         ArrayList<TrackPoint> trkpt = new ArrayList<>();
 
+        java.util.List<HeartRateSample> hrSamples = data.getHeartRateSamples();
+        int hrIndex = 0;
         for (RouteSample sample : data.getSamples()) {
-            int hr = getHeartRateAt(data, sample.getTimestamp()); // yes, this is O(n²) - sorry. but you can fix it ;)
+            long time = sample.getTimestamp();
+            while (hrIndex < hrSamples.size() && hrSamples.get(hrIndex).getTimestamp() <= time) {
+                hrIndex++;
+            }
+            int hr = hrIndex < hrSamples.size() ? hrSamples.get(hrIndex).getHeartRate() : 0;
             trkpt.add(new TrackPoint(
                     sample.getLatitude(),
                     sample.getLongitude(),
                     sample.getElevationMSL(),
-                    getDateTime(sample.getTimestamp()),
+                    getDateTime(time),
                     new TrackPointExtensions(sample.getSpeed(), new GpxTpxExtension(hr))
             ));
         }
@@ -105,24 +111,11 @@ public class GpxExporter implements IWorkoutExporter {
         return track;
     }
 
-    private int getHeartRateAt(WorkoutData data, long time){
-        for(HeartRateSample sample : data.getHeartRateSamples()){
-            if(sample.getTimestamp() > time){ // find first sample whose time is greater than input time
-                return sample.getHeartRate();
-            }
-        }
-        return 0;
-    }
-
     private String getDateTime(long time) {
-        return getDateTime(new Date(time));
+        return ISO_FORMATTER.format(java.time.Instant.ofEpochMilli(time));
     }
 
     private String getDateTime(Date date) {
-        // Why adding a 'Z'?
-        // Normally we could use the 'X' char to specify the timezone but this is only available in Android 7+
-        // Since this minSdkVersion is 21 (Android 5) we cannot use it
-        // Solution: add a 'Z'. This indicates a UTC-timestamp and the 'formatter' always returns UTC-timestamps (see constructor)
-        return formatter.format(date) + "Z";
+        return getDateTime(date.getTime());
     }
 }

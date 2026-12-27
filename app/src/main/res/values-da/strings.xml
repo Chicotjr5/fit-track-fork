@@ -374,9 +374,9 @@
     <string name="cancelDownloadConfirmation">Vil du gerne annullere den nuværende download\?</string>
     <string name="actionCancelDownload">Annuller download</string>
     <string name="alreadyDownloading">En fil er allerede ved at blive downloaded</string>
-    <string name="downloadMapConfirmation">Download \\\"%s\\\" mappe filen\?</string>
+    <string name="downloadMapConfirmation">Download \"%s\" mappe filen?</string>
     <string name="actionDownloadMap">Download kort</string>
-    <string name="overwriteMapConfirmation">Overskriv den eksisterende \\\"%s\\\" kort fil\?</string>
+    <string name="overwriteMapConfirmation">Overskriv den eksisterende \"%s\" kort fil?</string>
     <string name="downloadMapsSpecifyDirectory">Venligst definer en mappe til offline kort først</string>
     <string name="downloadMapsTitle">Download Kort</string>
     <string name="runningMigrations">Kørende migrationer</string>
@@ -395,7 +395,7 @@
     <string name="workoutMaxHeight">Maksimum højde</string>
     <string name="workoutMinHeight">Minimum højde</string>
     <string name="workoutRepetitions">Repetitioner</string>
-    <string name="currentTimeStructure">%s %s</string>
+    <string name="currentTimeStructure">%1$s %2$s</string>
     <string name="heartRateSensorBattery">Batteri Sensor</string>
     <string name="saturday">Lørdag</string>
     <string name="massExportGpxSummary">Laver en ZIP fil med alle træninger som GPS dokumenter</string>

@@ -48,7 +48,7 @@ public class Instance {
 
     private static final String TAG = "Instance";
 
-    private static Instance instance;
+    private static volatile Instance instance;
 
     /**
      * Please use getInstance with context. Without context could return null if no Instance was created
@@ -62,11 +62,21 @@ public class Instance {
     public static Instance getInstance(Context context) {
         if (context == null) {
             Log.v(TAG, "no Context Provided");
+            return instance;
         }
-        if (instance == null && context != null) {
-            instance = new Instance(context);
+        Instance result = instance;
+        if (result == null) {
+            synchronized (Instance.class) {
+                result = instance;
+                if (result == null) {
+                    Context appContext = context.getApplicationContext();
+                    result = new Instance(appContext);
+                    instance = result;
+                    result.postInit(appContext);
+                }
+            }
         }
-        return instance;
+        return result;
     }
 
     public final AppDatabase db;
@@ -80,19 +90,20 @@ public class Instance {
     public final ShortcutsUtils shortcuts;
 
     private Instance(Context context) {
-        instance = this;
         userPreferences = new UserPreferences(context);
         themes = new FitoTrackThemes(context);
         userDateTimeUtils = new UserDateTimeUtils(userPreferences);
-        distanceUnitUtils = new DistanceUnitUtils(context);
-        energyUnitUtils = new EnergyUnitUtils(context);
+        distanceUnitUtils = new DistanceUnitUtils(context, userPreferences);
+        energyUnitUtils = new EnergyUnitUtils(context, userPreferences);
         db = AppDatabase.provideDatabase(context);
         planner = new AutoExportPlanner(context);
         logger = new WorkoutLogger(context);
         shortcuts = new ShortcutsUtils(context);
+    }
 
+    private void postInit(Context context) {
         startBackgroundClean(context);
-        checkUnfinishedRecording(context);
+        new Thread(() -> checkUnfinishedRecording(context), "UnfinishedRecordingCheck").start();
     }
 
     private void startBackgroundClean(Context context) {
@@ -122,7 +133,11 @@ public class Instance {
                     || PermissionUtils.checkPermission(context, Manifest.permission.ACTIVITY_RECOGNITION);
         }
         if (hasPermission) {
-            context.startForegroundService(new Intent(context, RecorderService.class));
+            try {
+                context.startForegroundService(new Intent(context, RecorderService.class));
+            } catch (IllegalStateException | SecurityException e) {
+                Log.w(TAG, "Could not restart RecorderService from background", e);
+            }
         }
     }
 

@@ -73,7 +73,11 @@ fun RecordingSharedDialogs(vm: RecordingViewModel, workoutType: WorkoutType) {
         }
         val adapter = context.getSystemService(BluetoothManager::class.java)?.adapter
         if (adapter == null || !adapter.isEnabled) {
-            (context as? Activity)?.startActivity(Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE))
+            try {
+                (context as? Activity)?.startActivity(Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE))
+            } catch (_: SecurityException) {
+                btPermissionLauncher.launch(PermissionUtils.bluetoothScanPermissions)
+            }
             vm.dismissChooseBluetoothDevice()
             return@LaunchedEffect
         }
@@ -100,7 +104,7 @@ fun RecordingSharedDialogs(vm: RecordingViewModel, workoutType: WorkoutType) {
                 LazyColumn {
                     items(
                         items = informationList,
-                        key = { it.getTitle() },
+                        key = { it.id },
                         contentType = { "info_item" },
                     ) { info ->
                         Row(

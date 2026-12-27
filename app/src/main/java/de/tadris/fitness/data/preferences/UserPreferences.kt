@@ -21,7 +21,6 @@ package de.tadris.fitness.data.preferences
 
 import android.content.Context
 import android.content.SharedPreferences
-import android.preference.PreferenceManager
 import androidx.collection.ArraySet
 import androidx.core.content.edit
 import de.tadris.fitness.BuildConfig
@@ -34,7 +33,7 @@ import java.util.Calendar
 class UserPreferences(private val context: Context) : PreferenceProvider {
 
     override val preferences: SharedPreferences =
-        PreferenceManager.getDefaultSharedPreferences(context)
+        context.getSharedPreferences("${context.packageName}_preferences", Context.MODE_PRIVATE)
 
     @JvmField
     val recordingScreenInformationPreferences: RecordingScreenInformationPreferences =

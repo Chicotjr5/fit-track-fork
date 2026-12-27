@@ -63,7 +63,11 @@ class AutoStartComponent : RecorderServiceComponent {
         postState(AutoStartStateEvent.State.Idle)
     }
 
+    private var unregistered = false
+
     override fun unregister() {
+        if (unregistered) return
+        unregistered = true
         val wasActive = countdownTimer != null || pendingMode != null
         cancelCountdown()
         pendingMode = null
@@ -112,7 +116,7 @@ class AutoStartComponent : RecorderServiceComponent {
     /**
      * If the recording has started this component is no longer required.
      */
-    @Subscribe
+    @Subscribe(threadMode = ThreadMode.MAIN)
     fun onStartRecording(e :WorkoutActionStart) {
         unregister()
     }

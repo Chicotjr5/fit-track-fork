@@ -20,10 +20,10 @@ package de.tadris.fitness.data.autoexport.target
 
 import android.content.Context
 import android.net.Uri
+import androidx.core.net.toUri
 import androidx.documentfile.provider.DocumentFile
 import de.tadris.fitness.R
 import de.tadris.fitness.data.autoexport.source.ExportSource.ExportedFile
-import org.apache.commons.io.IOUtils
 import java.io.IOException
 
 class DirectoryTarget(private val directoryUri: String) : ExportTarget {
@@ -35,13 +35,11 @@ class DirectoryTarget(private val directoryUri: String) : ExportTarget {
     override val summary get() = directoryUri
 
     override fun exportFile(context: Context, file: ExportedFile) {
-        val input = context.contentResolver.openInputStream(Uri.fromFile(file.file))
-            ?: throw IOException("Source file not found")
-
-        val targetFolder = Uri.parse(directoryUri)
+        val targetFolder = directoryUri.toUri()
         val directoryFile = DocumentFile.fromTreeUri(context, targetFolder)
+            ?: throw IOException("Cannot open target directory")
 
-        val existingFile = directoryFile!!.findFile(file.file.name)
+        val existingFile = directoryFile.findFile(file.file.name)
         existingFile?.delete()
 
         val targetFile = directoryFile.createFile("application/*", file.file.name)
@@ -50,13 +48,16 @@ class DirectoryTarget(private val directoryUri: String) : ExportTarget {
             throw IOException("Cannot write to target file.")
         }
 
-        val output = context.contentResolver.openOutputStream(targetFile.uri)
-            ?: throw IOException("Target file not found")
-
-        IOUtils.copy(input, output)
-        input.close()
-        output.flush()
-        output.close()
+        val input = context.contentResolver.openInputStream(Uri.fromFile(file.file))
+            ?: throw IOException("Source file not found")
+        input.use { src ->
+            val output = context.contentResolver.openOutputStream(targetFile.uri)
+                ?: throw IOException("Target file not found")
+            output.use { dst ->
+                src.copyTo(dst)
+                dst.flush()
+            }
+        }
     }
 
 }

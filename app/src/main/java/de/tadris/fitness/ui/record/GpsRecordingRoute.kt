@@ -126,7 +126,7 @@ fun GpsRecordingRoute(
     ) { permissions ->
         val granted = permissions[Manifest.permission.ACCESS_FINE_LOCATION] == true ||
                 permissions[Manifest.permission.ACCESS_COARSE_LOCATION] == true
-        if (granted && needsActivityRecognition) {
+        if (granted && needsActivityRecognition && !hasActivityRecognitionPermission()) {
             showActivityConsent = true
         } else if (granted) {
             vm.restartService()

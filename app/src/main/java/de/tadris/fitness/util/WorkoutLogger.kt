@@ -48,34 +48,45 @@ class WorkoutLogger(context: Context) {
 
     }
 
-    private val formatter = SimpleDateFormat("yyyy-MM-dd HH:mm:ss")
-    private val currentDate get() = formatter.format(Date())
+    private val formatter = java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
+    private val currentDate get() = java.time.LocalDateTime.now().format(formatter)
 
     val file = File(context.filesDir, "recorder.log")
+    private val logExecutor = java.util.concurrent.Executors.newSingleThreadExecutor()
+    @Volatile
     private var writer: BufferedWriter? = null
 
     init {
-        // Async init log file
-        thread {
+        logExecutor.execute {
             try {
                 DataManager.rotateFile(file, MAX_LOG_SIZE)
             } catch (e: Exception) {
                 e.printStackTrace()
             }
-            writer = FileOutputStream(file, true).bufferedWriter()
+            try {
+                writer = FileOutputStream(file, true).bufferedWriter()
+            } catch (e: Exception) {
+                Log.e("WorkoutLogger", "Failed to open log writer", e)
+            }
         }
     }
 
     fun info(tag: String, message: String) {
-        appendLine("[$currentDate][$tag] $message")
+        val line = "[$currentDate][$tag] $message"
         Log.i(tag, message)
+        logExecutor.execute {
+            appendLine(line)
+        }
     }
 
     private fun appendLine(line: String) {
-        writer?.let { writer ->
-            writer.write(line)
-            writer.newLine()
-            writer.flush()
+        try {
+            writer?.let { writer ->
+                writer.write(line)
+                writer.newLine()
+                writer.flush()
+            }
+        } catch (_: Exception) {
         }
     }
 

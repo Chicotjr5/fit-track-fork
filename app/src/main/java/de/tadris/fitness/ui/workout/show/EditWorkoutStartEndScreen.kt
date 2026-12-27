@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.AlertDialog
@@ -260,7 +261,7 @@ private fun EditWorkoutStartEndContent(
                 modifier = Modifier.hazeEffect(hazeState, HazeMaterials.ultraThin()),
             )
         }
-    ) { _ ->
+    ) { innerPadding ->
         Column(Modifier.fillMaxSize()) {
             WorkoutMap(
                 data = data,
@@ -292,7 +293,8 @@ private fun EditWorkoutStartEndContent(
                     onSelectionChanged = { selectedSample = it },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .weight(0.4f),
+                        .weight(0.4f)
+                        .padding(bottom = innerPadding.calculateBottomPadding()),
                 )
             }
         }

@@ -352,9 +352,9 @@
     <string name="cancelDownloadConfirmation">Meg szeretné szakítani a jelenlegi letöltést\?</string>
     <string name="actionCancelDownload">Letöltés megszakítása</string>
     <string name="alreadyDownloading">Egy fájl már letöltés alatt van</string>
-    <string name="downloadMapConfirmation">Letölti a(z) „%s” térképfájlt\?</string>
+    <string name="downloadMapConfirmation">Letölti a(z) „%s” térképfájlt?</string>
     <string name="actionDownloadMap">Térkép letöltése</string>
-    <string name="overwriteMapConfirmation">Felülírja a meglévő „%s” térképfájlt\?</string>
+    <string name="overwriteMapConfirmation">Felülírja a meglévő „%s” térképfájlt?</string>
     <string name="downloadMapsSpecifyDirectory">Először adjon meg egy könyvtárat a kapcsolat nélküli térképekhez</string>
     <string name="downloadMapsTitle">Térképek letöltése</string>
     <string name="actionImportMultiple">Több importálása</string>
@@ -394,7 +394,7 @@
     <string name="preferenceCurrentSpeedAverageTimeSummary">Jelenlegi sebesség cseréje egy átlaggal</string>
     <string name="unitHeartBeatsPerMinute">bpm</string>
     <string name="unitHertzLong">Hertz</string>
-    <string name="currentTimeStructure">%s %s</string>
+    <string name="currentTimeStructure">%1$s %2$s</string>
     <string name="editWorkoutStartEnd">Kezdés vagy befejezés szerkesztése</string>
     <plurals name="importedWorkouts">
         <item quantity="one">Egy edzés importálva</item>

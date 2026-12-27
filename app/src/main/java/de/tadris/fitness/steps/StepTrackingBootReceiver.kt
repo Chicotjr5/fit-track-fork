@@ -27,7 +27,6 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.util.Log
 import androidx.core.content.ContextCompat
-import androidx.preference.PreferenceManager
 
 class StepTrackingBootReceiver : BroadcastReceiver() {
 
@@ -35,7 +34,7 @@ class StepTrackingBootReceiver : BroadcastReceiver() {
         val action = intent.action ?: return
         if (action != Intent.ACTION_BOOT_COMPLETED && action != Intent.ACTION_MY_PACKAGE_REPLACED) return
 
-        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
+        val prefs = context.getSharedPreferences("${context.packageName}_preferences", Context.MODE_PRIVATE)
         if (!prefs.getBoolean("stepTrackingEnabled", false)) return
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&

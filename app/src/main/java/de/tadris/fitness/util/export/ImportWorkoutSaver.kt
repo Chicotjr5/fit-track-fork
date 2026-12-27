@@ -46,25 +46,24 @@ class ImportWorkoutSaver(context: Context, data: WorkoutData): AbstractWorkoutSa
     }
 
     private fun dropDenseSamples(){
-        if(routeSamples.isEmpty()) return
+        if(routeSamples.size <= 1) return
 
         val minDistance = workout.getWorkoutType(context).minDistance
         val minTimeDiff = RecorderService.MIN_DURATION_DIFF
 
-        val removedSamples = mutableListOf<RouteSample>()
-
+        val keptSamples = mutableListOf(routeSamples.first())
         var lastSample = routeSamples.first()
-        for(sample in routeSamples){
+        for (i in 1 until routeSamples.size) {
+            val sample = routeSamples[i]
             val distance = sample.toLatLong().sphericalDistance(lastSample.toLatLong()).absoluteValue
             val timeDiff = (sample.timestamp - lastSample.timestamp).absoluteValue
-            if(distance < minDistance || timeDiff < minTimeDiff){
-                removedSamples += sample
-            }else{
+            if (distance >= minDistance && timeDiff >= minTimeDiff) {
+                keptSamples += sample
                 lastSample = sample
             }
         }
 
-        routeSamples = routeSamples.filter { it !in removedSamples }
+        routeSamples = keptSamples
     }
 
 }

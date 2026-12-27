@@ -266,8 +266,8 @@
     <string name="workoutTypeEditIdErrorUnique">Tällä tunnisteella on jo olemassa treenityyppi</string>
     <string name="downloadMapsTitle">Lataa karttoja</string>
     <string name="downloadMapsSpecifyDirectory">Määritä ensin offline-karttojen hakemisto</string>
-    <string name="overwriteMapConfirmation">Korvataanko olemassa oleva karttatiedosto \\\"%s\\\"\?</string>
-    <string name="downloadMapConfirmation">Ladataanko karttatiedosto \\\"%s\\\"\?</string>
+    <string name="overwriteMapConfirmation">Korvataanko olemassa oleva karttatiedosto \"%s\"?</string>
+    <string name="downloadMapConfirmation">Ladataanko karttatiedosto \"%s\"?</string>
     <string name="alreadyDownloading">Tiedostoa ladataan jo</string>
     <string name="cancelDownloadConfirmation">Haluatko perua nykyisen latauksen\?</string>
     <string name="downloadSuccess">Ladattu</string>
@@ -359,7 +359,7 @@
     <string name="preferencesCategoryAppearance">Ulkoasu</string>
     <string name="unitKilometersPerHour">Kilometriä per tunti</string>
     <string name="unitMetersPerSecond">Metriä per sekunti</string>
-    <string name="currentTimeStructure">%s %s</string>
+    <string name="currentTimeStructure">%1$s %2$s</string>
     <string name="editWorkoutStartEnd">Muokkaa alkua/loppua</string>
     <string name="aboutVersion">Versio</string>
     <string name="popup_auto_start_on_move">Kun alan liikkua</string>

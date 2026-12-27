@@ -25,7 +25,6 @@ import android.util.Log;
 
 import androidx.core.content.FileProvider;
 
-import org.apache.commons.io.IOUtils;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -87,20 +86,19 @@ public class DataManager {
 
         // create tmp file
         File newFile = new File(oldFile.getParentFile(), oldFile.getName() + ".rotated");
-        newFile.createNewFile();
-
-        FileInputStream input = new FileInputStream(oldFile);
-        FileOutputStream output = new FileOutputStream(newFile);
-
-        // skip cutoffBytes bytes
-        for (long l = 0; l < cutoffBytes; l++) {
-            input.read(); // skip bytes
+        if (!newFile.exists()) {
+            newFile.createNewFile();
         }
 
-        // copy the rest into the new file
-        IOUtils.copy(input, output);
-        input.close();
-        output.close();
+        try (FileInputStream input = new FileInputStream(oldFile);
+             FileOutputStream output = new FileOutputStream(newFile)) {
+            input.getChannel().position(cutoffBytes);
+            byte[] buffer = new byte[8192];
+            int read;
+            while ((read = input.read(buffer)) != -1) {
+                output.write(buffer, 0, read);
+            }
+        }
 
         oldFile.delete();
         newFile.renameTo(oldFile);

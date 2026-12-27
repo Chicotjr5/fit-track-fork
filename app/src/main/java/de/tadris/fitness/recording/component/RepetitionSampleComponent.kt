@@ -45,6 +45,7 @@ class RepetitionSampleComponent : RecorderServiceComponent {
     }
 
     @Subscribe
+    @Synchronized
     fun onRepetitionDetected(e: RepetitionRecognizedEvent){
         val state = service.stateHolder.state
         val isGpsWorkout = service.stateHolder.workoutType.hasCapability(WorkoutCapability.GPS)
@@ -58,10 +59,12 @@ class RepetitionSampleComponent : RecorderServiceComponent {
     }
 
     @Subscribe
+    @Synchronized
     fun onRecordingStateChanged(e: RecordingStateChangeEvent){
         pushSample()
     }
 
+    @Synchronized
     private fun pushSample(){
         if(repetitionAggregation.isEmpty()) return
 
@@ -69,7 +72,7 @@ class RepetitionSampleComponent : RecorderServiceComponent {
         val endTime = repetitionAggregation.maxOf { it.timestamp }
         val repetitions = repetitionAggregation.size
         val frequency =
-            if(lastPush != 0L) repetitions / ((endTime - lastPush) / 1000.0)
+            if(lastPush != 0L && endTime > lastPush) repetitions / ((endTime - lastPush) / 1000.0)
             else if(endTime - startTime > 500) repetitions / ((endTime - startTime) / 1000.0)
             else 0.0
 

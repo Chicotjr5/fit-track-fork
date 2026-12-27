@@ -40,12 +40,10 @@ class RecordingStateHolder {
         set(value) {
             val oldValue = field
             field = value
-            if (oldValue.isPause() && !value.isPause()) {
+            if (oldValue.isPause()) {
                 pauseDuration += timeSinceLastStateChange
-            } else if (!oldValue.isPause() && value.isPause()) {
+            } else if (oldValue == RecordingState.RUNNING && value != RecordingState.RUNNING) {
                 activeDuration += timeSinceLastStateChange
-            } else if (oldValue.isPause() && value.isPause()) {
-                pauseDuration += timeSinceLastStateChange
             }
 
             lastStateChange = System.currentTimeMillis()

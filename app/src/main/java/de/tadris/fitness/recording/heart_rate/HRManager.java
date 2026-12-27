@@ -62,7 +62,12 @@ public class HRManager extends BleManager {
     public void start() {
         if (isConnectionPossible()) {
             WorkoutLogger.log(TAG, "Connecting to HR sensor: " + getBluetoothAddress());
-            BluetoothDevice device = bluetoothAdapter.getRemoteDevice(getBluetoothAddress());
+            String address = getBluetoothAddress();
+            if (!BluetoothAdapter.checkBluetoothAddress(address)) {
+                WorkoutLogger.log(TAG, "HR connection not possible: invalid address=" + address);
+                return;
+            }
+            BluetoothDevice device = bluetoothAdapter.getRemoteDevice(address);
             connect(device)
                     .useAutoConnect(true)
                     .retry(3, 100)
@@ -98,13 +103,13 @@ public class HRManager extends BleManager {
     }
 
     public void stop() {
-        disconnect();
+        disconnect().enqueue();
         close();
     }
 
     public void reconnect() {
         WorkoutLogger.log(TAG, "Reconnecting HR sensor");
-        disconnect();
+        disconnect().enqueue();
         start();
     }
 

@@ -389,7 +389,7 @@
     <string name="action_nfc_settings">Vai alle impostazioni NFC</string>
     <string name="dialog_nfc_disabled">Al fine di utilizzare le etichette NFC per avviare e fermare gli allenamenti è necessario abilitare prima l\'NFC nelle impostazioni del dispositivo</string>
     <string name="dialog_nfc_disabled_title">NFC è attualmente disabilitato</string>
-    <string name="currentTimeStructure">%s %s</string>
+    <string name="currentTimeStructure">%1$s %2$s</string>
     <string name="fileNotFound">File non trovato</string>
     <string name="invalidNumberFormat">Formato numero non valido.</string>
     <string name="workoutTypeTreadmill">Tapis roulant</string>
@@ -419,9 +419,9 @@
     <string name="cancelDownloadConfirmation">Vuoi annullare lo scaricamento in corso\?</string>
     <string name="actionCancelDownload">Annulla lo scaricamento</string>
     <string name="alreadyDownloading">Un file è già stato scaricato</string>
-    <string name="downloadMapConfirmation">Vuoi scaricare il file mappa %s\?</string>
+    <string name="downloadMapConfirmation">Vuoi scaricare il file mappa %s?</string>
     <string name="actionDownloadMap">Scarica mappa</string>
-    <string name="overwriteMapConfirmation">Vuoi sovrascrivere il file della mappa esistente %s\?</string>
+    <string name="overwriteMapConfirmation">Vuoi sovrascrivere il file della mappa esistente %s?</string>
     <string name="downloadMapsSpecifyDirectory">Si prega di specificare prima una directory per le mappe fuori linea</string>
     <string name="downloadMapsTitle">Scarica mappe</string>
     <string name="pref_render_theme_style_info">Nessun menù di stile del tema disponibile per il rendering selezionato.</string>

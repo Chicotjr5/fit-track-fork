@@ -150,7 +150,7 @@ fun EditIntervalSetScreen(
 
     editingInterval?.let { interval ->
         val defaultLength = (interval.delayMillis / TimeUnit.MINUTES.toMillis(1).toFloat()).let { m ->
-            if (m == round(m)) m.toInt().toString() else "%.1f".format(m)
+            if (m == round(m)) m.toInt().toString() else String.format(java.util.Locale.US, "%.1f", m)
         }
         IntervalDialog(
             title = stringResource(R.string.edit_interval),
@@ -232,7 +232,7 @@ private fun IntervalDialog(
         confirmButton = {
             TextButton(onClick = {
                 if (name.trim().length <= 2) { nameError = enterNameMsg; return@TextButton }
-                val minutes = length.toDoubleOrNull()
+                val minutes = length.trim().replace(',', '.').toDoubleOrNull()
                 if (minutes == null) { lengthError = invalidNumberMsg; return@TextButton }
                 if (minutes < 0.1 || minutes > 300) { lengthError = invalidDurationMsg; return@TextButton }
                 onConfirm(name.trim(), minutes)

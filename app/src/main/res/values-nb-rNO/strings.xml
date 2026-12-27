@@ -300,10 +300,10 @@
     <string name="actionImport">Importer</string>
     <string name="importWorkoutMultipleQuestion">Ønsker du å importere én eller flere GPX-filer?</string>
     <string name="recordingPermissionNotGrantedMessage">Innvilg posisjonstilgang for å spore dine bevegelser under treningsøkter, når skjermen er av, og i bakgrunnen. Den forblir på enheten din uten din klare tilgang til å dele den.</string>
-    <string name="overwriteMapConfirmation">Ønsker du å overskrive den eksisterende kartfilen «%s»\?</string>
+    <string name="overwriteMapConfirmation">Ønsker du å overskrive den eksisterende kartfilen «%s»?</string>
     <string name="downloadMapsSpecifyDirectory">Angi en mappe for frakoblede kart først</string>
     <string name="alreadyDownloading">En fil lastes ned allerede</string>
-    <string name="downloadMapConfirmation">Er du sikker på at du vil laste ned «%s»-kartfilen\?</string>
+    <string name="downloadMapConfirmation">Er du sikker på at du vil laste ned «%s»-kartfilen?</string>
     <string name="actionDownloadMap">Last ned kart</string>
     <string name="downloadFailed">Nedlastingen mislyktes</string>
     <string name="downloadCanceled">Nedlasting avbrutt</string>
@@ -379,7 +379,7 @@
     <string name="pref_auto_start_mode_title">Modus for automatisk start</string>
     <string name="pref_announcements_pace_control_summary">Advar når hastigheten overstiger eller faller under angitt nivå</string>
     <string name="workoutSets">Sett</string>
-    <string name="currentTimeStructure">%s %s</string>
+    <string name="currentTimeStructure">%1$s %2$s</string>
     <string name="workoutAutoStartAborted">Automatisk start avbrutt</string>
     <string name="dialog_nfc_disabled">For å bruke NFC-brikker til å starte og stoppe treningsøkter må du skru på NFC i enhetsinnstillingene først</string>
     <string name="nfcStartSummary">Aktiver dette for å kunne starte og stoppe treningsøkter ved å skanne en NFC-brikke</string>

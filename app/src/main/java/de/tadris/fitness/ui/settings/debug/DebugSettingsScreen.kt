@@ -48,7 +48,6 @@ import de.tadris.fitness.ui.settings.SettingsCategory
 import de.tadris.fitness.util.DataManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import org.apache.commons.io.FileUtils
 import java.io.File
 
 private data class DbStats(
@@ -93,7 +92,7 @@ fun DebugSettingsScreen(
             val destination = File(
                 DataManager.getSharedDirectory(context) + "/fitotrack-logs-${System.currentTimeMillis()}.txt"
             )
-            FileUtils.copyFile(instance.logger.file, destination)
+            instance.logger.file.copyTo(destination, overwrite = true)
             handler.post {
                 val uri = DataManager.provide(context, destination)
                 context.startActivity(

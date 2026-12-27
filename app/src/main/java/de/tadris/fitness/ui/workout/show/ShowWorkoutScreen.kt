@@ -329,7 +329,9 @@ private fun ShowWorkoutContent(
                     val measurements = UserMeasurements.from(context)
                     val estimatedDistance =
                         (measurements.stepLength * workout.repetitions).roundToInt()
-                    val estimatedSpeed = estimatedDistance / (workout.activeDuration / 1000.0)
+                    val estimatedSpeed = if (workout.activeDuration > 0L) {
+                        estimatedDistance / (workout.activeDuration / 1000.0)
+                    } else 0.0
                     KeyValueRow(
                         stringResource(R.string.approxSymbol) + stringResource(R.string.workoutDistance),
                         distanceUnitUtils.getDistance(estimatedDistance),
@@ -422,8 +424,8 @@ private fun ShowWorkoutContent(
                 SectionHeader(stringResource(R.string.workoutHeartRate))
                 KeyValueRow(
                     stringResource(R.string.workoutAvgHeartRate),
-                    calculatedValues.averageHeartRate?.roundToInt()
-                        .toString() + " " + stringResource(R.string.unitHeartBeatsPerMinute),
+                    (calculatedValues.averageHeartRate?.roundToInt()?.toString() ?: "—") +
+                        " " + stringResource(R.string.unitHeartBeatsPerMinute),
                     stringResource(R.string.workoutMaxHeartRate),
                     (calculatedValues.maxHeartRate
                         ?: 0).toString() + " " + stringResource(R.string.unitHeartBeatsPerMinute)
@@ -446,7 +448,11 @@ private fun ShowWorkoutContent(
                 stringResource(R.string.workoutTotalEnergy),
                 energyUnitUtils.getEnergy(workout.energy),
                 stringResource(R.string.workoutEnergyConsumption),
-                energyUnitUtils.getRelativeEnergy(workout.energy / (workout.activeDuration.toDouble() / 1000 / 60))
+                energyUnitUtils.getRelativeEnergy(
+                    if (workout.activeDuration > 0L) {
+                        workout.energy / (workout.activeDuration.toDouble() / 1000 / 60)
+                    } else 0.0
+                )
             )
 
             // Height

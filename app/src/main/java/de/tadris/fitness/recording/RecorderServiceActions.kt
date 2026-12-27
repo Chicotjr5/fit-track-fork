@@ -66,31 +66,31 @@ class RecorderServiceActions(private val service: RecorderService) {
         EventBus.getDefault().unregister(this)
     }
 
-    @Subscribe
+    @Subscribe(threadMode = org.greenrobot.eventbus.ThreadMode.BACKGROUND)
     fun receiveStart(e: WorkoutActionStart) {
         Log.d(TAG, "receiveStart $e")
         start(e.reason)
     }
 
-    @Subscribe
+    @Subscribe(threadMode = org.greenrobot.eventbus.ThreadMode.BACKGROUND)
     fun receiveResume(e: WorkoutActionResume) {
         Log.d(TAG, "receiveResume $e")
         resume()
     }
 
-    @Subscribe
+    @Subscribe(threadMode = org.greenrobot.eventbus.ThreadMode.BACKGROUND)
     fun receiveDiscard(e: WorkoutActionDiscard) {
         Log.d(TAG, "receiveDiscard $e")
         discard()
     }
 
-    @Subscribe
+    @Subscribe(threadMode = org.greenrobot.eventbus.ThreadMode.BACKGROUND)
     fun receivePause(e: WorkoutActionPause) {
         Log.d(TAG, "receivePause $e")
         pause(e.isAutomatic)
     }
 
-    @Subscribe
+    @Subscribe(threadMode = org.greenrobot.eventbus.ThreadMode.BACKGROUND)
     fun receiveStop(e: WorkoutActionStop) {
         Log.d(TAG, "receiveStop $e")
         stop(e.reason)
@@ -187,8 +187,12 @@ class RecorderServiceActions(private val service: RecorderService) {
      * Remove the current recording from the database, regardless of its current state.
      * Does not stop the service.
      */
+    @Synchronized
     fun discard(){
         log(TAG, "Discard called")
+        if (state != RecordingState.STOPPED) {
+            state = RecordingState.STOPPED
+        }
         val workout = service.instance.db.workoutDao().getWorkoutById(service.stateHolder.workoutId)
         if (workout != null) {
             log(TAG, "Deleting workout from DB")

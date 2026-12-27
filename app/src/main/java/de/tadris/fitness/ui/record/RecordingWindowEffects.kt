@@ -46,9 +46,18 @@ fun RecordingWindowEffects(showOnLockScreen: Boolean) {
         }
         onDispose {
             view.keepScreenOn = false
-            if (showOnLockScreen && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
-                activity?.setShowWhenLocked(false)
-                activity?.setTurnScreenOn(false)
+            if (showOnLockScreen) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+                    activity?.setShowWhenLocked(false)
+                    activity?.setTurnScreenOn(false)
+                } else {
+                    @Suppress("DEPRECATION")
+                    activity?.window?.clearFlags(
+                        WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD or
+                                WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or
+                                WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
+                    )
+                }
             }
         }
     }

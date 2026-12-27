@@ -21,6 +21,7 @@ package de.tadris.fitness.ui.settings.workout_type
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -38,6 +39,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -84,14 +86,10 @@ fun ManageWorkoutTypesScreen(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
-    DisposableEffect(refreshKey) {
-        val job = CoroutineScope(Dispatchers.IO).launch {
-            val loaded = Instance.getInstance(context).db.workoutTypeDao().findAll()
-            withContext(Dispatchers.Main) {
-                types = loaded.toList()
-            }
+    LaunchedEffect(refreshKey) {
+        types = withContext(Dispatchers.IO) {
+            Instance.getInstance(context).db.workoutTypeDao().findAll().toList()
         }
-        onDispose { job.cancel() }
     }
 
     Scaffold(
@@ -111,12 +109,12 @@ fun ManageWorkoutTypesScreen(
             }
         },
     ) { padding ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding),
-        ) {
-            if (types.isEmpty()) {
+        if (types.isEmpty()) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding),
+            ) {
                 Text(
                     text = stringResource(R.string.hintManageWorkoutTypes),
                     textAlign = TextAlign.Center,
@@ -124,11 +122,17 @@ fun ManageWorkoutTypesScreen(
                         .align(Alignment.Center)
                         .padding(20.dp),
                 )
-            } else {
-                LazyColumn {
-                    items(types) { type ->
-                        WorkoutTypeListItem(type = type, onClick = { onEditType(type.id) })
-                    }
+            }
+        } else {
+            LazyColumn(
+                contentPadding = PaddingValues(
+                    top = padding.calculateTopPadding(),
+                    bottom = padding.calculateBottomPadding() + 88.dp,
+                ),
+                modifier = Modifier.fillMaxSize(),
+            ) {
+                items(types, key = { it.id }, contentType = { "workout_type" }) { type ->
+                    WorkoutTypeListItem(type = type, onClick = { onEditType(type.id) })
                 }
             }
         }

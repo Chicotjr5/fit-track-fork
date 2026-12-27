@@ -318,8 +318,8 @@
     <string name="actionImport">Importer</string>
     <string name="importWorkoutMultipleQuestion">Voulez-vous importer un ou plusieurs fichiers GPX ?</string>
     <string name="cancelDownloadConfirmation">Voulez-vous annuler le téléchargement en cours \?</string>
-    <string name="downloadMapConfirmation">Télécharger la carte \\\"%s\\\" \?</string>
-    <string name="overwriteMapConfirmation">Écraser le fichier de carte \\\"%s\\\" existant \?</string>
+    <string name="downloadMapConfirmation">Télécharger la carte \"%s\" ?</string>
+    <string name="overwriteMapConfirmation">Écraser le fichier de carte \"%s\" existant ?</string>
     <string name="workoutTypeAll">Tout</string>
     <string name="downloading">Téléchargement…</string>
     <string name="chooseMapHint">Veuillez choisir une carte</string>
@@ -416,7 +416,7 @@
     <string name="pref_render_theme_style">Style de rendu</string>
     <string name="pref_map_directory">Répertoire de cartes hors-ligne</string>
     <string name="recordingActivityPermissionMessage">FitoTrack requiers la permission d\'enregistrer votre activité physique pour enregistrer des enregistrements intérieurs.</string>
-    <string name="currentTimeStructure">%s heures %s</string>
+    <string name="currentTimeStructure">%1$s heures %2$s</string>
     <string name="unitHertzLong">Hertz</string>
     <string name="preferenceFirstDayOfWeek">Début de la semaine</string>
     <string name="edit_interval">Modifier l\'intervalle</string>

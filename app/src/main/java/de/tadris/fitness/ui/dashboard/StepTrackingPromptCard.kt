@@ -44,7 +44,7 @@ internal fun StepTrackingPromptCard(
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
-                text = stringResource(R.string.stepTrackingPromptTitle).uppercase(),
+                text = stringResource(R.string.stepTrackingPromptTitle),
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

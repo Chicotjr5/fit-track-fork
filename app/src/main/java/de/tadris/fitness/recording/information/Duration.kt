@@ -19,7 +19,6 @@
 package de.tadris.fitness.recording.information
 
 import android.content.Context
-import androidx.preference.PreferenceManager
 import de.tadris.fitness.R
 import de.tadris.fitness.recording.event.AggregatedRecordingValuesEvent
 
@@ -66,6 +65,6 @@ class Duration(context: Context) : RecordingInformation(context) {
         return ""
     }
 
-    private fun durationWithSeconds() = PreferenceManager.getDefaultSharedPreferences(context)
+    private fun durationWithSeconds() = context.getSharedPreferences("${context.packageName}_preferences", Context.MODE_PRIVATE)
         .getBoolean("announcement_duration_with_seconds", false)
 }

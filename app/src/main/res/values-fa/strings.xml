@@ -45,7 +45,7 @@
     <string name="calendarWeekYear">تقویم هفته / سال</string>
     <string name="speechConfigNoSpeech">بدون اعلان</string>
     <string name="actionDownloadMap">دانلود نقشه</string>
-    <string name="downloadMapConfirmation">دانلود فایل نقشه /\"%s/\"/؟</string>
+    <string name="downloadMapConfirmation">دانلود فایل نقشه \"%s\"/؟</string>
     <string name="importMultipleMessageSelectFolder">لطفاً پوشه‌ای که شامل تمام فایل های GPX که میخواهید وارد شوند را انتخاب کنید.</string>
     <string name="importWorkoutMultipleQuestion">میخواهید یک فایل GPX یا چند فایل را وارد کنید؟</string>
     <string name="actionImport">وارد کردن</string>
@@ -148,7 +148,7 @@
     <string name="dialog_nfc_disabled_title">NFC غیرفعال است</string>
     <string name="nfcStartSummary">اگر فعال شود، می‌توانید با اسکن یک تگ NFC، تمرینات را شروع و متوقف کنید</string>
     <string name="downloadMapsSpecifyDirectory">لطفاً یک پوشه برای نقشه های آفلاین انتخاب کنید</string>
-    <string name="overwriteMapConfirmation">فایل نقشه موجود /\"%s/\" بازنویسی شود؟</string>
+    <string name="overwriteMapConfirmation">فایل نقشه موجود \"%s\" بازنویسی شود؟</string>
     <string name="dialog_nfc_disabled">برای استفاده از برچسب های NFC برای شروع و توقف تمرینات، ابتدا باید NFC را در تنظیمات دستگاه فعال کنید</string>
     <string name="action_nfc_settings">رفتن به تنظیمات NFC</string>
     <string name="announcementCountdown">اقدامات شروع خودکار (شمارش معکوس، حالت، و ...)</string>
@@ -479,7 +479,7 @@
     <string name="unitKJoule">کیلوژول</string>
     <string name="workoutDiscarded">تمرین کنار کذاشته شد</string>
     <string name="pref_energy_unit">واحد انرژی</string>
-    <string name="currentTimeStructure">%s %s</string>
+    <string name="currentTimeStructure">%1$s %2$s</string>
     <string name="timeSecondsSingular">ثانیه</string>
     <string name="timeSecondsPlural">ثانیه</string>
     <string name="per">در</string>

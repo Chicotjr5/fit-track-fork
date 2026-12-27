@@ -28,16 +28,22 @@ public class RoundingTest {
 
     @Test
     public void testRounding() {
-        Assert.assertEquals(2.99, UnitUtils.roundDouble(2.994, 2), 0.0001);
-        Assert.assertEquals(3.00, UnitUtils.roundDouble(2.995, 2), 0.0001);
+        java.util.Locale prev = java.util.Locale.getDefault();
+        java.util.Locale.setDefault(java.util.Locale.US);
+        try {
+            Assert.assertEquals(2.99, UnitUtils.roundDouble(2.994, 2), 0.0001);
+            Assert.assertEquals(3.00, UnitUtils.roundDouble(2.995, 2), 0.0001);
 
-        Assert.assertEquals("3.0", UnitUtils.round(2.995, 1));
-        Assert.assertEquals("3.00", UnitUtils.round(2.995, 2));
-        Assert.assertEquals("2.995", UnitUtils.round(2.995, 3));
+            Assert.assertEquals("3.0", UnitUtils.round(2.995, 1));
+            Assert.assertEquals("3.00", UnitUtils.round(2.995, 2));
+            Assert.assertEquals("2.995", UnitUtils.round(2.995, 3));
 
-        Assert.assertEquals("3.0", UnitUtils.round(3.004, 1));
-        Assert.assertEquals("3.00", UnitUtils.round(3.004, 2));
-        Assert.assertEquals("3.004", UnitUtils.round(3.004, 3));
+            Assert.assertEquals("3.0", UnitUtils.round(3.004, 1));
+            Assert.assertEquals("3.00", UnitUtils.round(3.004, 2));
+            Assert.assertEquals("3.004", UnitUtils.round(3.004, 3));
+        } finally {
+            java.util.Locale.setDefault(prev);
+        }
     }
 
 }

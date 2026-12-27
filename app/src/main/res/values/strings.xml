@@ -187,11 +187,11 @@
     <string name="tabSteps">Steps</string>
     <string name="stepSettings">Step Settings</string>
     <string name="tabSettings">Settings</string>
-    <string name="homeStepsToday">Steps · today</string>
-    <string name="homeThisWeekSteps">This week · steps</string>
-    <string name="homeLast7DaysSteps">Last 7 days · steps</string>
-    <string name="homeThisWeek">Workouts · this week</string>
-    <string name="homeLast7DaysWorkouts">Workouts · last 7 days</string>
+    <string name="homeStepsToday">Steps today</string>
+    <string name="homeThisWeekSteps">Steps this week</string>
+    <string name="homeLast7DaysSteps">Steps (last 7 days)</string>
+    <string name="homeThisWeek">Workouts this week</string>
+    <string name="homeLast7DaysWorkouts">Workouts (last 7 days)</string>
     <string name="homeLatestWorkout">Latest workout</string>
     <string name="homeSeeAll">See all</string>
     <string name="homeActiveLabel">Active</string>
@@ -332,7 +332,7 @@
     <string name="pref_auto_timeout_title">Auto stop timespan</string>
     <string name="currentTime">Current Time</string>
     <!-- The placeholders are hours and minutes in a time string. In English the time 10:34 would be spoken as "10 34" -->
-    <string name="currentTimeStructure">%s %s</string>
+    <string name="currentTimeStructure">%1$s %2$s</string>
     <string name="unlockPhoneStopWorkout">Please unlock your phone to stop the recording</string>
     <string name="no_workouts_recorded_for_this_activity">No workouts for this activity</string>
     <string name="workout_statistics">Workout Statistics</string>
@@ -470,9 +470,9 @@
     <string name="downloadMapsTitle">Download Maps</string>
     <string name="downloadMapsSpecifyDirectory">Please specify a directory for offline maps first</string>
     <string name="offlineMapRequiresOfflineStyle">Set map style to offline to configure the offline map</string>
-    <string name="overwriteMapConfirmation">Overwrite the existing \\\"%s\\\" map file\?</string>
+    <string name="overwriteMapConfirmation">Overwrite the existing \"%s\" map file?</string>
     <string name="actionDownloadMap">Download map</string>
-    <string name="downloadMapConfirmation">Download the \\\"%s\\\" map file\?</string>
+    <string name="downloadMapConfirmation">Download the \"%s\" map file?</string>
     <string name="alreadyDownloading">A file is already being downloaded</string>
     <string name="actionCancelDownload">Cancel download</string>
     <string name="cancelDownloadConfirmation">Do you want to cancel the current download?</string>
@@ -665,8 +665,8 @@
     <string name="recording_pair_sensor">Pair sensor</string>
     <string name="recording_intervals">Intervals</string>
     <string name="recording_status_recording">Recording</string>
-    <string name="recording_status_paused_auto">Paused · automatic</string>
-    <string name="recording_status_paused_manual">Paused · manual</string>
+    <string name="recording_status_paused_auto">Paused (automatic)</string>
+    <string name="recording_status_paused_manual">Paused (manual)</string>
     <string name="recording_status_stopped">Stopped</string>
     <string name="recording_status_ready">Ready to start</string>
     <string name="recording_status_gps_weak">Weak GPS…</string>
@@ -677,9 +677,9 @@
     <string name="localNetworkPermissionDeniedMessage">Local network access was permanently denied. To grant it, open the app settings.</string>
     <string name="openSettings">Open settings</string>
     <string name="recording_waiting_gps_start_anyway">Waiting for GPS lock — start anyway?</string>
-    <string name="recording_gps_accurate">GPS · accurate</string>
-    <string name="recording_gps_weak">%d sat · weak</string>
-    <string name="recording_gps_searching">%d sat · searching</string>
+    <string name="recording_gps_accurate">GPS accurate</string>
+    <string name="recording_gps_weak">%d sat (weak)</string>
+    <string name="recording_gps_searching">%d sat (searching)</string>
 
     <!-- Bottom navigation -->
     <string name="navWorkouts">Workouts</string>
@@ -733,4 +733,9 @@
     <!-- Prominent disclosure for Google Play Background Location compliance -->
     <string name="backgroundLocationDisclosureTitle">Background location access</string>
     <string name="backgroundLocationDisclosureMessage">Fit-Track_Fork collects location data to enable automatic workout detection and GPS route recording even when the app is closed or not in use. Location data is stored locally on your device.</string>
+
+    <string name="language_english">English</string>
+    <string name="language_spanish">Español</string>
+    <string name="home_steps_of_goal">of %1$d</string>
+    <string name="export_target_url">URL</string>
 </resources>

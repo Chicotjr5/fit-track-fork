@@ -55,7 +55,7 @@ class GpsSampleComponent : RecorderServiceComponent {
         this.lastPressure = e.pressure
     }
 
-    @Subscribe
+    @Subscribe(threadMode = org.greenrobot.eventbus.ThreadMode.BACKGROUND)
     fun onLocationChanged(e: LocationChangeEvent) {
         val location = e.location
         val lastSample = this.lastSample

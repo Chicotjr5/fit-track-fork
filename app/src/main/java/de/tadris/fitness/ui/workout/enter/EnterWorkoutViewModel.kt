@@ -171,7 +171,7 @@ class EnterWorkoutViewModel(
         val app = getApplication<Application>()
 
         val distanceInLongUnit = form.distanceText.toDoubleOrNull()
-        if (distanceInLongUnit == null) {
+        if (distanceInLongUnit == null || distanceInLongUnit < 0.0) {
             _uiState.value = current.copy(distanceError = true)
             return
         }
@@ -187,15 +187,18 @@ class EnterWorkoutViewModel(
         }
 
         viewModelScope.launch {
-            withContext(Dispatchers.IO) {
+            val saved = withContext(Dispatchers.IO) {
                 val instance = Instance.getInstance(app)
                 val distanceMeters = form.unitSystem.getMetersFromLongDistance(distanceInLongUnit)
                 val existingWorkout = if (form.isEditMode) {
-                    instance.db.workoutDao().getWorkoutById(workoutId)!!
+                    instance.db.workoutDao().getWorkoutById(workoutId) ?: return@withContext null
                 } else null
 
                 val pauseDuration = existingWorkout?.pauseDuration ?: 0L
                 val activeDuration = form.durationMillis - pauseDuration
+                if (activeDuration <= 0L) {
+                    return@withContext false
+                }
                 val ascent = if (existingWorkout != null) {
                     CalculatedValues(app, existingWorkout).ascent.roundToInt()
                 } else 0
@@ -228,6 +231,12 @@ class EnterWorkoutViewModel(
                 }
 
                 _uiState.value = EnterWorkoutUiState.Saved(workout.id)
+                true
+            }
+            if (saved == false) {
+                _uiState.value = current.copy(
+                    snackbarMessage = app.getString(R.string.errorEnterValidDuration)
+                )
             }
         }
     }

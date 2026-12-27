@@ -102,7 +102,16 @@ class ImportGpxViewModel : ViewModel() {
 
     private fun validateImportUri(appContext: Context, uri: Uri) {
         when (uri.scheme) {
-            ContentResolver.SCHEME_CONTENT -> return
+            ContentResolver.SCHEME_CONTENT -> {
+                val authority = uri.authority
+                if (authority != null &&
+                    (authority == "${appContext.packageName}.fileprovider" ||
+                        authority.startsWith("${appContext.packageName}."))
+                ) {
+                    throw SecurityException("Access to app's own FileProvider is forbidden")
+                }
+                return
+            }
             ContentResolver.SCHEME_FILE -> {
                 val path = uri.path ?: throw SecurityException("Missing file path")
                 val targetCanonical = File(path).canonicalPath

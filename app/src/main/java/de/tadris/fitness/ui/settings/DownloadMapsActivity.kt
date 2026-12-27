@@ -161,17 +161,22 @@ class DownloadMapsActivity : AppCompatActivity() {
                                 .fillMaxWidth(),
                             factory = { ctx ->
                                 WebView(ctx).apply {
+                                    settings.allowFileAccess = false
+                                    settings.allowContentAccess = false
                                     webViewClient = object : WebViewClient() {
-                                        @Deprecated("Deprecated in Java")
                                         override fun shouldOverrideUrlLoading(
                                             view: WebView?,
-                                            url: String,
+                                            request: android.webkit.WebResourceRequest?,
                                         ): Boolean {
-                                            Log.d("DownloadMaps", "URL: $url")
-                                            if (!url.startsWith(mapsUrl)) {
+                                            val uri = request?.url ?: return true
+                                            val baseUri = Uri.parse(mapsUrl)
+                                            Log.d("DownloadMaps", "URL: $uri")
+                                            if (uri.scheme != "https" ||
+                                                uri.host != baseUri.host ||
+                                                !(uri.path?.startsWith(baseUri.path.orEmpty()) ?: false)
+                                            ) {
                                                 return true // don't load URLs outside the base URL
                                             }
-                                            val uri = Uri.parse(url)
                                             val lastPathSegment = uri.lastPathSegment
                                             if (lastPathSegment != null && lastPathSegment.endsWith(".map")) {
                                                 if (isDownloadInProgress()) {
@@ -190,6 +195,10 @@ class DownloadMapsActivity : AppCompatActivity() {
                                     }
                                     loadUrl(mapsUrl)
                                 }
+                            },
+                            onRelease = { webView ->
+                                webView.stopLoading()
+                                webView.destroy()
                             },
                         )
                     }
@@ -266,36 +275,53 @@ class DownloadMapsActivity : AppCompatActivity() {
     private fun isDownloadInProgress(): Boolean = downloadTask != null
 
     private fun startMapDownload(downloadMapUri: Uri) {
-        val mapDirectoryUri = Uri.parse(Instance.getInstance(this).userPreferences.offlineMapDirectoryName)
+        val dirName = Instance.getInstance(this).userPreferences.offlineMapDirectoryName ?: return
+        val mapDirectoryUri = Uri.parse(dirName)
         val mapDirectoryFile = DocumentFile.fromTreeUri(this, mapDirectoryUri) ?: return
         val mapName = downloadMapUri.lastPathSegment ?: return
 
-        val existingFile = mapDirectoryFile.findFile(mapName)
-        if (existingFile != null) {
-            pendingOverwriteUri = downloadMapUri
-            return
-        }
-
-        beginDownload(mapDirectoryFile, downloadMapUri, mapName)
+        Thread {
+            val existingFile = mapDirectoryFile.findFile(mapName)
+            runOnUiThread {
+                if (existingFile != null) {
+                    pendingOverwriteUri = downloadMapUri
+                } else {
+                    beginDownload(mapDirectoryFile, downloadMapUri, mapName)
+                }
+            }
+        }.start()
     }
 
     private fun deleteExistingAndDownload(downloadMapUri: Uri) {
-        val mapDirectoryUri = Uri.parse(Instance.getInstance(this).userPreferences.offlineMapDirectoryName)
+        val dirName = Instance.getInstance(this).userPreferences.offlineMapDirectoryName ?: return
+        val mapDirectoryUri = Uri.parse(dirName)
         val mapDirectoryFile = DocumentFile.fromTreeUri(this, mapDirectoryUri) ?: return
         val mapName = downloadMapUri.lastPathSegment ?: return
-        mapDirectoryFile.findFile(mapName)?.delete()
-        beginDownload(mapDirectoryFile, downloadMapUri, mapName)
+        Thread {
+            mapDirectoryFile.findFile(mapName)?.delete()
+            runOnUiThread {
+                beginDownload(mapDirectoryFile, downloadMapUri, mapName)
+            }
+        }.start()
     }
 
     private fun beginDownload(mapDirectoryFile: DocumentFile, downloadMapUri: Uri, mapName: String) {
-        val targetFile = mapDirectoryFile.createFile("application/binary", mapName) ?: return
         progressPercent = 0
         statusMessage = getString(R.string.downloading) + "... 0%"
         isDownloading = true
-
-        downloadTask = DownloadTask(this, downloadMapUri, targetFile.uri).also {
-            it.start()
-        }
+        Thread {
+            val targetFile = mapDirectoryFile.createFile("application/binary", mapName)
+            runOnUiThread {
+                if (targetFile == null) {
+                    isDownloading = false
+                    statusMessage = getString(R.string.downloadFailed)
+                    return@runOnUiThread
+                }
+                downloadTask = DownloadTask(this, downloadMapUri, targetFile.uri).also {
+                    it.start()
+                }
+            }
+        }.start()
     }
 
     private fun updateProgress(percent: Int) {
@@ -334,11 +360,16 @@ class DownloadMapsActivity : AppCompatActivity() {
         @Volatile
         private var canceled = false
 
+        private var lastPercent = -1
+
         private fun publishProgress(progress: Long) {
             val activity = ref.get() ?: return
             if (contentLength > 0) {
-                val pct = (progress * 100 / contentLength).toInt()
-                activity.runOnUiThread { activity.updateProgress(pct) }
+                val pct = (progress * 100 / contentLength).toInt().coerceIn(0, 100)
+                if (pct != lastPercent) {
+                    lastPercent = pct
+                    activity.runOnUiThread { activity.updateProgress(pct) }
+                }
             }
         }
 
@@ -354,30 +385,37 @@ class DownloadMapsActivity : AppCompatActivity() {
             var bytesWritten = 0L
             try {
                 val url = URL(downloadMapUri.toString())
-                connection = (url.openConnection() as HttpURLConnection).apply { connect() }
-                contentLength = connection.contentLength.toLong()
+                connection = (url.openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 15_000
+                    readTimeout = 30_000
+                    connect()
+                }
+                contentLength = connection.contentLengthLong
                 input = connection.inputStream
                 output = ref.get()?.contentResolver?.openOutputStream(targetMapUri)
+                    ?: throw IOException("Failed to open output stream for $targetMapUri")
 
-                val data = ByteArray(4096)
+                val data = ByteArray(8192)
                 var count: Int
                 while (input.read(data).also { count = it } != -1) {
                     if (canceled) {
-                        input.close()
-                        output?.close()
                         end()
                         return
                     }
-                    output?.write(data, 0, count)
+                    output.write(data, 0, count)
                     bytesWritten += count
                     publishProgress(bytesWritten)
                 }
+                output.flush()
                 success = true
             } catch (e: Exception) {
                 Log.e("DownloadMaps", "Download failed", e)
             } finally {
                 try {
                     output?.close()
+                } catch (_: IOException) {
+                }
+                try {
                     input?.close()
                 } catch (_: IOException) {
                 }

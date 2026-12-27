@@ -30,6 +30,8 @@ import android.util.Log
 import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.launch
 import de.tadris.fitness.Instance
 import de.tadris.fitness.R
 import de.tadris.fitness.data.IntervalSet
@@ -181,11 +183,7 @@ abstract class RecordingViewModel(application: Application) : AndroidViewModel(a
                 Log.d(TAG, "Starting service")
                 val intent = Intent(getApplication(), RecorderService::class.java)
                 intent.putExtra(RecorderService.EXTRA_WORKOUT_TYPE, workoutType.id)
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                    getApplication<Application>().startForegroundService(intent)
-                } else {
-                    getApplication<Application>().startService(intent)
-                }
+                getApplication<Application>().startForegroundService(intent)
                 onServiceStarted()
             } else {
                 Log.i(TAG, "Not starting service, no permission")
@@ -205,8 +203,15 @@ abstract class RecordingViewModel(application: Application) : AndroidViewModel(a
     }
 
     fun restartService() {
-        stopService()
-        startService()
+        if (isServiceRunning && hasServicePermission()) {
+            Log.d(TAG, "Reinitializing RecorderService components")
+            val intent = Intent(getApplication(), RecorderService::class.java).apply {
+                action = RecorderService.ACTION_REINITIALIZE_COMPONENTS
+            }
+            getApplication<Application>().startForegroundService(intent)
+        } else {
+            startService()
+        }
     }
 
     abstract fun hasServicePermission(): Boolean
@@ -292,9 +297,16 @@ abstract class RecordingViewModel(application: Application) : AndroidViewModel(a
     }
 
     fun onCommentEntered(comment: String) {
-        val workout = instance.db.workoutDao().getLastWorkout()
-        if (workout != null) {
-            instance.db.workoutDao().updateWorkout(workout.copy(comment = comment))
+        val activeWorkoutId = RecordingStateChangeEvent.getCurrent().workoutId
+        viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            val workout = if (activeWorkoutId > 0) {
+                instance.db.workoutDao().getWorkoutById(activeWorkoutId)
+            } else {
+                instance.db.workoutDao().getLastWorkout()
+            }
+            if (workout != null) {
+                instance.db.workoutDao().updateWorkout(workout.copy(comment = comment))
+            }
         }
         _showCommentDialog.value = false
         finish()

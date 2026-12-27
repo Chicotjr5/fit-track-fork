@@ -82,7 +82,7 @@ class StepTrackingService : Service() {
             },
             onPersistReady = { windowStart, steps, activeMinutes ->
                 dailyStepCounter.onStepsPersisted(steps)
-                executor.submit { persister.persist(windowStart, steps, activeMinutes) }
+                persister.persist(windowStart, steps, activeMinutes)
             },
         )
         minuteConsolidator = TimeConsolidator(60_000) {
@@ -120,7 +120,6 @@ class StepTrackingService : Service() {
         registrar.stop()
         executor.submit { minuteConsolidator.flush(); consolidator.flush() }
         executor.shutdown()
-        executor.awaitTermination(5, TimeUnit.SECONDS)
         stopForeground(STOP_FOREGROUND_REMOVE)
         super.onDestroy()
     }

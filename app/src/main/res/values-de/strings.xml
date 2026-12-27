@@ -366,9 +366,9 @@
     <string name="pref_render_theme_style_info">Keine Optionen für gewähltes Thema verfügbar.</string>
     <string name="downloadMapsTitle">Karten herunterladen</string>
     <string name="downloadMapsSpecifyDirectory">Bitte gib erst ein Verzeichnis für die Karten an</string>
-    <string name="overwriteMapConfirmation">Die bereits existierende Kartendatei \\\"%s\\\" überschreiben\?</string>
+    <string name="overwriteMapConfirmation">Die bereits existierende Kartendatei \"%s\" überschreiben?</string>
     <string name="actionDownloadMap">Karte herunterladen</string>
-    <string name="downloadMapConfirmation">Die Kartendatei \\\"%s\\\" herunterladen\?</string>
+    <string name="downloadMapConfirmation">Die Kartendatei \"%s\" herunterladen?</string>
     <string name="alreadyDownloading">Eine Datei wird bereits heruntergeladen</string>
     <string name="actionCancelDownload">Herunterladen abbrechen</string>
     <string name="cancelDownloadConfirmation">Möchtest du das Herunterladen abbrechen\?</string>
@@ -496,7 +496,7 @@
     <string name="workoutAvgFrequencyLong">Durchschnittliche Frequenz</string>
     <string name="workoutCurrentFrequency">Aktuelle Frequenz</string>
     <string name="unitHertzLong">Hertz</string>
-    <string name="currentTimeStructure">%s Uhr %s</string>
+    <string name="currentTimeStructure">%1$s Uhr %2$s</string>
     <plurals name="importedWorkouts">
         <item quantity="one">Ein Workout importiert</item>
         <item quantity="other">%d Workouts importiert</item>

@@ -109,7 +109,7 @@ internal fun WorkoutListItem(
                     )
                     val comment = workout.comment
                     if (comment != null) {
-                        Spacer(Modifier.padding(MaterialTheme.spacing.defaultFull))
+                        Spacer(Modifier.width(MaterialTheme.spacing.defaultFull))
                         Text(
                             text = comment,
                             style = MaterialTheme.typography.bodySmall,

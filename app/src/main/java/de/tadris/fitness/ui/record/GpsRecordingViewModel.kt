@@ -120,7 +120,7 @@ class GpsRecordingViewModel(application: Application) : RecordingViewModel(appli
         }
     }
 
-    @Subscribe
+    @Subscribe(threadMode = org.greenrobot.eventbus.ThreadMode.MAIN)
     fun onLocationChange(e: LocationChangeEvent) {
         val latLong = GpsComponent.locationToLatLong(e.location)
         _currentPosition.value = latLong

@@ -211,7 +211,7 @@
     <string name="intervalAutoTimeoutTraining">Automatický časovač civčenia</string>
     <string name="pref_auto_timeout_title">Časové rozpätie pre automatické zastavenie</string>
     <string name="currentTime">Aktuálny čas</string>
-    <string name="currentTimeStructure">%s %s</string>
+    <string name="currentTimeStructure">%1$s %2$s</string>
     <string name="unlockPhoneStopWorkout">Prosím odomknite váš telefón pre zastavenie záznamu</string>
     <string name="workout_statistics">Štatistiky cvičenia</string>
     <string name="day">Deň</string>
@@ -400,11 +400,11 @@
     <string name="workoutTypeEditIdErrorUnique">Cvičenie s takýmto ID je už tu</string>
     <string name="deleteWorkoutType">Zmazať cvičenie</string>
     <string name="downloadMapsSpecifyDirectory">Najprv zadajte adresár pre offline mapy</string>
-    <string name="overwriteMapConfirmation">Prepísať existujúci súbor mapy \\\"%s\\\"\?</string>
+    <string name="overwriteMapConfirmation">Prepísať existujúci súbor mapy \"%s\"?</string>
     <string name="pref_map_directory">Adresár pre offline mapy</string>
     <string name="preferenceCategoryRenderThemeCategories">Kategórie</string>
     <string name="pref_render_theme_style_info">Pre vybranú tému nie je dostupné žiadne menu.</string>
-    <string name="downloadMapConfirmation">Stiahnuť súbor mapy \\\"%s\\\"\?</string>
+    <string name="downloadMapConfirmation">Stiahnuť súbor mapy \"%s\"?</string>
     <string name="downloadCanceled">Sťahovanie zrušené</string>
     <string name="autoStartCountdownMsgGps">Zahájenie cvičenia hneď po získaní dostatočne presnej GPS pozície</string>
     <string name="chooseMapHint">Vyberte prosím súbor s mapou</string>

@@ -70,7 +70,7 @@ internal fun StepsTodayCard(
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
-                text = stringResource(R.string.homeStepsToday).uppercase(),
+                text = stringResource(R.string.homeStepsToday),
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -92,12 +92,12 @@ internal fun StepsTodayCard(
                 Spacer(Modifier.width(24.dp))
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     LabeledValue(
-                        label = stringResource(R.string.homeActiveLabel).uppercase(),
+                        label = stringResource(R.string.homeActiveLabel),
                         value = "$todayActiveMinutes min",
                         onClick = onActiveMinuteClick,
                     )
                     LabeledValue(
-                        label = stringResource(R.string.homeDistanceLabel).uppercase(),
+                        label = stringResource(R.string.homeDistanceLabel),
                         value = distanceText,
                     )
                 }
@@ -106,7 +106,7 @@ internal fun StepsTodayCard(
             HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
 
             Text(
-                text = stringResource(R.string.homeLast7DaysSteps).uppercase(),
+                text = stringResource(R.string.homeLast7DaysSteps),
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -155,7 +155,7 @@ internal fun CompactStepRing(
                 fontWeight = FontWeight.Bold,
             )
             Text(
-                text = "of $goal",
+                text = stringResource(R.string.home_steps_of_goal, goal),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

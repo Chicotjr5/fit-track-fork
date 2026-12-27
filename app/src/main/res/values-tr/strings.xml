@@ -307,9 +307,9 @@
     <string name="cancelDownloadConfirmation">Geçerli indirmeyi iptal etmek istiyor musunuz\?</string>
     <string name="actionCancelDownload">İndirmeyi iptal et</string>
     <string name="alreadyDownloading">Bir dosya zaten indiriliyor</string>
-    <string name="downloadMapConfirmation">\\\"%s\\\" harita dosyası indirilsin mi\?</string>
+    <string name="downloadMapConfirmation">\"%s\" harita dosyası indirilsin mi?</string>
     <string name="actionDownloadMap">Harita indir</string>
-    <string name="overwriteMapConfirmation">Mevcut \\\"%s\\\" harita dosyasının üzerine yazılsın mı\?</string>
+    <string name="overwriteMapConfirmation">Mevcut \"%s\" harita dosyasının üzerine yazılsın mı?</string>
     <string name="downloadMapsSpecifyDirectory">Lütfen önce çevrim dışı haritalar için bir dizin belirtin</string>
     <string name="downloadMapsTitle">Haritaları İndir</string>
     <string name="recordingPermissionNotGrantedMessage">FitoTrack, egzersiz sırasında hareketinizi takip etmek için konum iznine ihtiyaç duyar. FitoTrack ayrıca uygulama arka plandayken veya egzersizlerinizi kaydetmek için ekran kapalıyken de konum verilerini toplar. Konum verileri, paylaşmak için açık rızanız olmadığı sürece her zaman telefonunuzda kalır.</string>
@@ -415,7 +415,7 @@
     <string name="workoutFrequency">Sıklık</string>
     <string name="workoutSets">Kümeler</string>
     <string name="workoutRepetitions">Tekrarlar</string>
-    <string name="currentTimeStructure">%s %s</string>
+    <string name="currentTimeStructure">%1$s %2$s</string>
     <string name="unitHertzLong">Hertz</string>
     <string name="workoutCurrentFrequency">Geçerli Sıklık</string>
     <string name="workoutAvgFrequencyLong">Ortalama Sıklık</string>

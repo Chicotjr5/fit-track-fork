@@ -68,6 +68,7 @@ class RecorderService : Service() {
     companion object {
         const val EXTRA_WORKOUT_TYPE = "workoutType"
         const val EXTRA_AUTO_STARTED = "autoStarted"
+        const val ACTION_REINITIALIZE_COMPONENTS = "de.tadris.fitness.ACTION_REINITIALIZE_COMPONENTS"
 
         const val TAG: String = "RecorderService"
 
@@ -91,6 +92,7 @@ class RecorderService : Service() {
 
     private inner class WatchDogRunner : Runnable {
         private var count = 0
+        @Volatile
         private var running = true
 
         override fun run() {
@@ -102,7 +104,7 @@ class RecorderService : Service() {
                     Thread.sleep(COMPONENT_INTERVAL_FAST.toLong())
                 }
             } catch (e: InterruptedException) {
-                e.printStackTrace()
+                Thread.currentThread().interrupt()
             }
         }
 
@@ -131,7 +133,13 @@ class RecorderService : Service() {
         super.onStartCommand(intent, flags, startId)
 
         if (initialized) {
-            log(TAG, "onStartCommand called again on existing instance, ignoring setup")
+            if (intent?.action == ACTION_REINITIALIZE_COMPONENTS) {
+                log(TAG, "Reinitializing components after permission update")
+                stopAllComponents()
+                startRelevantComponents()
+            } else {
+                log(TAG, "onStartCommand called again on existing instance, ignoring setup")
+            }
             return START_STICKY
         }
         initialized = true
@@ -188,7 +196,8 @@ class RecorderService : Service() {
         stopAllComponents()
 
         // Shutdown Watchdog
-        mWatchdogRunner!!.stop()
+        mWatchdogRunner?.stop()
+        mWatchdogThread?.interrupt()
 
         if (wakeLock != null && wakeLock!!.isHeld) {
             wakeLock!!.release()

@@ -34,8 +34,11 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.core.content.ContextCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -71,6 +74,9 @@ class MainActivity : AppCompatActivity() {
         val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            window.isNavigationBarContrastEnforced = false
+        }
         MapManager.initMapProvider(this)
 
         splashScreen.setKeepOnScreenCondition { initializer.state.value is InitState.Loading }
@@ -109,8 +115,13 @@ class MainActivity : AppCompatActivity() {
 
         // Handle running workout detected at startup (e.g. app killed while recording)
         if (state.runningWorkout != null) {
-            LaunchedEffect(Unit) {
-                navController.navigate(Route.Recording())
+            LaunchedEffect(state.runningWorkout) {
+                initializer.consumeRunningWorkout()
+                if (navController.currentBackStackEntry?.destination?.hasRoute<Route.Recording>() != true) {
+                    navController.navigate(Route.Recording()) {
+                        launchSingleTop = true
+                    }
+                }
             }
         }
 
@@ -164,19 +175,25 @@ class MainActivity : AppCompatActivity() {
         )
 
         if (showWorkoutTypeDialog) {
-            val types = remember { WorkoutTypeManager.getInstance().getAllTypesSorted(this) }
-            WorkoutTypePickerDialog(
-                types = types,
-                onDismiss = { showWorkoutTypeDialog = false },
-                onSelect = { workoutType ->
-                    showWorkoutTypeDialog = false
-                    navigateToRecord(workoutType, true)
-                },
-                onAddType = {
-                    showWorkoutTypeDialog = false
-                    navController.navigate(Route.EditWorkoutType(""))
-                },
-            )
+            val types by produceState(initialValue = emptyList<WorkoutType>()) {
+                value = withContext(Dispatchers.IO) {
+                    WorkoutTypeManager.getInstance().getAllTypesSorted(this@MainActivity)
+                }
+            }
+            if (types.isNotEmpty()) {
+                WorkoutTypePickerDialog(
+                    types = types,
+                    onDismiss = { showWorkoutTypeDialog = false },
+                    onSelect = { workoutType ->
+                        showWorkoutTypeDialog = false
+                        navigateToRecord(workoutType, true)
+                    },
+                    onAddType = {
+                        showWorkoutTypeDialog = false
+                        navController.navigate(Route.EditWorkoutType(""))
+                    },
+                )
+            }
         }
     }
 

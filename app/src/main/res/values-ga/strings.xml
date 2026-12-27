@@ -234,7 +234,7 @@
     <string name="pref_render_theme_style">Stíl Rindreála</string>
     <string name="preferenceCategoryRenderThemeCategories">Catagóirí</string>
     <string name="pref_render_theme_style_info">Níl roghchlár ar bith ar fáil don téama roghnaithe.</string>
-    <string name="downloadMapConfirmation">Íoslódáil an comhad léarscáile \\\"%s\\\"?</string>
+    <string name="downloadMapConfirmation">Íoslódáil an comhad léarscáile \"%s\"?</string>
     <string name="alreadyDownloading">Tá comhad á íoslódáil cheana féin</string>
     <string name="actionCancelDownload">Cealaigh íoslódáil</string>
     <string name="cancelDownloadConfirmation">An bhfuil fonn ort an íoslódáil reatha a chealú?</string>
@@ -388,7 +388,7 @@
     <string name="unitMilesPerHour">Míle san Uair</string>
     <string name="unitKilometersSingular">Ciliméadar</string>
     <string name="currentTime">Am Reatha</string>
-    <string name="currentTimeStructure">%s %s</string>
+    <string name="currentTimeStructure">%1$s %2$s</string>
     <string name="workout_statistics">Staitisticí Workout</string>
     <string name="week">Seachtain</string>
     <string name="max">Uasmhéid</string>
@@ -431,7 +431,7 @@
     <string name="pref_map_directory">Comhadlann Léarscáile As Líne</string>
     <string name="downloadMapsTitle">Íoslódáil Léarscáileanna</string>
     <string name="downloadMapsSpecifyDirectory">Sonraigh comhadlann le haghaidh léarscáileanna as líne ar dtús</string>
-    <string name="overwriteMapConfirmation">Forscríobh an comhad léarscáile \\\"%s\\\" atá ann cheana?</string>
+    <string name="overwriteMapConfirmation">Forscríobh an comhad léarscáile \"%s\" atá ann cheana?</string>
     <string name="actionDownloadMap">Íoslódáil an léarscáil</string>
     <string name="downloadSuccess">Íoslódáilte</string>
     <string name="downloadFailed">Theip ar íosluchtú</string>

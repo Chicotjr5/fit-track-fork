@@ -46,7 +46,7 @@
     <string name="autoStartCountdownMsgMove">நீங்கள் நகர ஆரம்பித்தவுடன் வொர்க்அவுட்டைத் தொடங்கவும்</string>
     <string name="workoutAutoStarted">பயிற்சி தானாகவே தொடங்கியது</string>
     <string name="actionApply">இடு</string>
-    <string name="ttsMinuteCountdownAnnouncement">&lt;xliff: g எடுத்துக்காட்டு = \"12 நிமிடங்கள்\" ஐடி = \"நிமிடங்கள்\"&gt;%1$s &lt;/xliff: g&gt; தொடங்கும் வரை</string>
+    <string name="ttsMinuteCountdownAnnouncement">%1$s தொடங்கும் வரை</string>
     <string name="pref_announcements_pace_control_title">வேக-எச்சரிக்கைகள்</string>
     <string name="invalidNumberFormat">தவறான எண் வடிவம்.</string>
     <string name="stats_explore_title">ஆராயுங்கள்</string>
@@ -310,7 +310,7 @@
     <string name="intervalAutoTimeoutTraining">ஆட்டோ வொர்க்அவுட் நேரம் முடிந்தது</string>
     <string name="pref_auto_timeout_title">ஆட்டோ-ச்டாப்பிற்கான டைம்ச்பான்</string>
     <string name="currentTime">தற்போதைய நேரம்</string>
-    <string name="currentTimeStructure">%s %s</string>
+    <string name="currentTimeStructure">%1$s %2$s</string>
     <string name="unlockPhoneStopWorkout">பதிவை நிறுத்த உங்கள் தொலைபேசியைத் திறக்கவும்</string>
     <string name="no_workouts_recorded_for_this_activity">இந்த செயல்பாட்டிற்கு உடற்பயிற்சிகளும் இல்லை</string>
     <string name="workout_statistics">வொர்க்அவுட் புள்ளிவிவரங்கள்</string>
@@ -406,9 +406,9 @@
     <string name="pref_render_theme_style_info">தேர்ந்தெடுக்கப்பட்ட கருப்பொருளுக்கு பட்டியல் எதுவும் கிடைக்கவில்லை.</string>
     <string name="downloadMapsTitle">வரைபடங்களைப் பதிவிறக்கவும்</string>
     <string name="downloadMapsSpecifyDirectory">முதலில் இணைப்பில்லாத வரைபடங்களுக்கான கோப்பகத்தைக் குறிப்பிடவும்</string>
-    <string name="overwriteMapConfirmation">தற்போதுள்ள \\\"%s\\\" வரைபடக் கோப்பை மேலெழுதவா?</string>
+    <string name="overwriteMapConfirmation">தற்போதுள்ள \"%s\" வரைபடக் கோப்பை மேலெழுதவா?</string>
     <string name="actionDownloadMap">வரைபடத்தைப் பதிவிறக்கவும்</string>
-    <string name="downloadMapConfirmation">\\\"%s\\\"வரைபடக் கோப்பைப் பதிவிறக்கவா?</string>
+    <string name="downloadMapConfirmation">\"%s\"வரைபடக் கோப்பைப் பதிவிறக்கவா?</string>
     <string name="alreadyDownloading">ஒரு கோப்பு ஏற்கனவே பதிவிறக்கம் செய்யப்பட்டுள்ளது</string>
     <string name="downloadFailed">பதிவிறக்கம் தோல்வியடைந்தது</string>
     <string name="downloadCanceled">பதிவிறக்கம் ரத்து செய்யப்பட்டது</string>
@@ -441,19 +441,19 @@
     <string name="editStartEndHelp">வரைபடம் அல்லது வரைபடத்தில் ஒரு நிலையைத் தேர்ந்தெடுக்கவும். புதிய தொடக்க அல்லது முடிவு புள்ளியைத் தேர்ந்தெடுக்க அம்புகளில் ஒன்றைக் சொடுக்கு செய்க. நீங்கள் முடித்ததும், மாற்றங்களைப் பயன்படுத்த சேமி ஐகானைக் சொடுக்கு செய்க.</string>
     <string name="statistics">புள்ளிவிவரங்கள்</string>
     <plurals name="seconds">
-        <item quantity="one">&lt;xliff: g எடுத்துக்காட்டு = \"1\" ஐடி = \"Secs\"&gt;%1$d &lt;/xliff: g&gt; இரண்டாவது</item>
-        <item quantity="other">&lt;xliff: g எடுத்துக்காட்டு = \"12\" ஐடி = \"Secs\"&gt;%1$d &lt;/xliff: g&gt; விநாடிகள்</item>
+        <item quantity="one">%1$d இரண்டாவது</item>
+        <item quantity="other">%1$d விநாடிகள்</item>
     </plurals>
     <plurals name="minutes">
-        <item quantity="one">&lt;xliff: g எடுத்துக்காட்டு = \"1\" ஐடி = \"mins\"&gt;%1$d &lt;/xliff: g&gt; மணித்துளி</item>
-        <item quantity="other">&lt;xliff: g எடுத்துக்காட்டு = \"5\" ஐடி = \"நிமிடங்கள்\"&gt;%1$d &lt;/xliff: g&gt; நிமிடங்கள்</item>
+        <item quantity="one">%1$d மணித்துளி</item>
+        <item quantity="other">%1$d நிமிடங்கள்</item>
     </plurals>
     <string name="upperPaceLimit">மேல் வேக வரம்பு</string>
     <string name="lowerPaceLimit">குறைந்த வேக வரம்பு</string>
     <string name="ttsBelowTargetSpeed">மிகவும் மெதுவாக</string>
     <string name="ttsAboveTargetSpeed">மிக வேகமாக</string>
-    <string name="ttsLongSecondCountdownAnnouncement">&lt;XLIFF: g எடுத்துக்காட்டு = \"5 விநாடிகள்\" ஐடி = \"secs\"&gt;%1$s &lt;/xliff: g&gt; தொடங்கும் வரை</string>
-    <string name="ttsMinuteSecondCountdownAnnouncement">&lt;xliff: g எடுத்துக்காட்டு = \"1 மணித்துளி\" ஐடி = \"நிமிடங்கள்\"&gt;%1$s &lt;/xliff: g&gt; மற்றும் &lt;xliff: g எடுத்துக்காட்டு = \"7 வினாடிகள்\" ஐடி = \"நொடி\"&gt;%2$s &lt;/xliff : g&gt; தொடங்கும் வரை</string>
+    <string name="ttsLongSecondCountdownAnnouncement">%1$s தொடங்கும் வரை</string>
+    <string name="ttsMinuteSecondCountdownAnnouncement">%1$s மற்றும் %2$s தொடங்கும் வரை</string>
     <string name="manageAutoStartModeSummary">தானியங்கி பயிற்சி தொடக்கத்தின் பயன்முறையை மாற்றவும்</string>
     <string name="intervalAutoStartModeTraining">ஆட்டோ ச்டார்ட் வொர்க்அவுட் பயன்முறை</string>
     <string name="pref_auto_start_mode_title">ஆட்டோ-ச்டார்ட் பயன்முறை</string>

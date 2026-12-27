@@ -36,6 +36,7 @@ class AutoStopComponent : LastSampleTimeComponent() {
     private var autoTimeoutMs = 0L
 
     override fun register(service: RecorderService) {
+        super.register(service)
         autoTimeoutMs = UserPreferences(service).autoTimeout * AUTO_TIMEOUT_MULTIPLIER
     }
 

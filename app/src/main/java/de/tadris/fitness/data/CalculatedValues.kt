@@ -37,10 +37,10 @@ class CalculatedValues(private val data: WorkoutData) {
         const val ROUNDED_ELEVATION_WINDOW = 5
     }
 
-    val topSpeed by lazy { data.samples.maxOf { it.speed } }
-    val minElevationMSL by lazy { data.samples.minOf { it.elevationMSL } }
-    val maxElevationMSL by lazy { data.samples.maxOf { it.elevationMSL } }
-    val maxFrequency by lazy { data.repetitionSamples.maxOf { it.frequency } }
+    val topSpeed by lazy { data.samples.maxOfOrNull { it.speed } ?: 0.0 }
+    val minElevationMSL by lazy { data.samples.minOfOrNull { it.elevationMSL } ?: 0.0 }
+    val maxElevationMSL by lazy { data.samples.maxOfOrNull { it.elevationMSL } ?: 0.0 }
+    val maxFrequency by lazy { data.repetitionSamples.maxOfOrNull { it.frequency } ?: 0.0 }
     val ascentDescent by lazy { getAscentAndDescent() }
     val ascent by lazy { ascentDescent.first }
     val descent by lazy { ascentDescent.second }
@@ -82,9 +82,10 @@ class CalculatedValues(private val data: WorkoutData) {
 
 
     fun getRoundedElevationsMSL(): List<Double> {
+        if (data.samples.isEmpty()) return emptyList()
         return List(data.samples.size) { index ->
             val minIndex = max(index - ROUNDED_ELEVATION_WINDOW, 0)
-            val maxIndex = min(index + ROUNDED_ELEVATION_WINDOW, data.samples.size - 1)
+            val maxIndex = min(index + ROUNDED_ELEVATION_WINDOW + 1, data.samples.size)
             data.samples.subList(minIndex, maxIndex).averageBy { it.elevationMSL }
         }
     }

@@ -85,6 +85,10 @@ fun RecordingMapView(
     val layerHolder = remember { object {
         var polyline: Polyline? = null
         var locationCircle: FixedPixelCircle? = null
+        var lastPrimaryColor: Int? = null
+        var lastRouteSize: Int = -1
+        var lastRouteTail: LatLong? = null
+        var lastCurrentPosition: LatLong? = null
     }}
 
     DisposableEffect(lifecycleOwner) {
@@ -126,41 +130,78 @@ fun RecordingMapView(
         },
         update = { mapView ->
             val layers = mapView.layerManager.layers
+            var needsRedraw = false
 
-            // Remove old route polyline
-            layerHolder.polyline?.let { layers.remove(it) }
-            layerHolder.polyline = null
-
-            // Remove old location circle
-            layerHolder.locationCircle?.let { layers.remove(it) }
-            layerHolder.locationCircle = null
-
-            // Add polyline if we have positions
+            // Update or create persistent route polyline
+            val tail = routePositions.lastOrNull()
             if (routePositions.isNotEmpty()) {
-                val paint = AndroidGraphicFactory.INSTANCE.createPaint()
-                paint.color = primaryColor
-                paint.strokeWidth = 20f
-                paint.setStyle(Style.STROKE)
-                val polyline = Polyline(paint, AndroidGraphicFactory.INSTANCE)
-                polyline.setPoints(routePositions)
-                mapView.addLayer(polyline)
-                layerHolder.polyline = polyline
+                val existing = layerHolder.polyline
+                if (existing == null || layerHolder.lastPrimaryColor != primaryColor) {
+                    existing?.let { layers.remove(it) }
+                    val paint = AndroidGraphicFactory.INSTANCE.createPaint()
+                    paint.color = primaryColor
+                    paint.strokeWidth = 20f
+                    paint.setStyle(Style.STROKE)
+                    val polyline = Polyline(paint, AndroidGraphicFactory.INSTANCE)
+                    polyline.setPoints(routePositions)
+                    mapView.addLayer(polyline)
+                    layerHolder.polyline = polyline
+                    layerHolder.lastPrimaryColor = primaryColor
+                    layerHolder.lastRouteSize = routePositions.size
+                    layerHolder.lastRouteTail = tail
+                    needsRedraw = true
+                } else if (layerHolder.lastRouteSize != routePositions.size || layerHolder.lastRouteTail != tail) {
+                    if (routePositions.size > layerHolder.lastRouteSize && layerHolder.lastRouteSize >= 0) {
+                        for (i in layerHolder.lastRouteSize until routePositions.size) {
+                            existing.addPoint(routePositions[i])
+                        }
+                    } else {
+                        existing.setPoints(routePositions)
+                    }
+                    layerHolder.lastRouteSize = routePositions.size
+                    layerHolder.lastRouteTail = tail
+                    needsRedraw = true
+                }
+            } else if (layerHolder.polyline != null) {
+                layers.remove(layerHolder.polyline)
+                layerHolder.polyline = null
+                layerHolder.lastRouteSize = 0
+                layerHolder.lastRouteTail = null
+                needsRedraw = true
             }
 
-            // Add current position circle
+            // Update or create persistent current position circle
             if (currentPosition != null) {
-                val fillPaint = AndroidGraphicFactory.INSTANCE.createPaint()
-                fillPaint.setStyle(Style.FILL)
-                fillPaint.color = locationCircleArgb
+                val existing = layerHolder.locationCircle
+                if (existing == null) {
+                    val fillPaint = AndroidGraphicFactory.INSTANCE.createPaint()
+                    fillPaint.setStyle(Style.FILL)
+                    fillPaint.color = locationCircleArgb
 
-                val strokePaint = AndroidGraphicFactory.INSTANCE.createPaint()
-                strokePaint.color = locationCircleStrokeArgb
-                strokePaint.setStyle(Style.STROKE)
-                strokePaint.strokeWidth = 20f
+                    val strokePaint = AndroidGraphicFactory.INSTANCE.createPaint()
+                    strokePaint.color = locationCircleStrokeArgb
+                    strokePaint.setStyle(Style.STROKE)
+                    strokePaint.strokeWidth = 20f
 
-                val circle = FixedPixelCircle(currentPosition, 15f, fillPaint, strokePaint)
-                mapView.addLayer(circle)
-                layerHolder.locationCircle = circle
+                    val circle = FixedPixelCircle(currentPosition, 15f, fillPaint, strokePaint)
+                    mapView.addLayer(circle)
+                    layerHolder.locationCircle = circle
+                    layerHolder.lastCurrentPosition = currentPosition
+                    needsRedraw = true
+                } else if (layerHolder.lastCurrentPosition != currentPosition) {
+                    existing.setLatLong(currentPosition)
+                    layerHolder.lastCurrentPosition = currentPosition
+                    needsRedraw = true
+                }
+            } else if (layerHolder.locationCircle != null) {
+                layers.remove(layerHolder.locationCircle)
+                layerHolder.locationCircle = null
+                layerHolder.lastCurrentPosition = null
+                needsRedraw = true
+            }
+
+            if (needsRedraw) {
+                mapView.layerManager.redrawLayers()
             }
         },
         onRelease = { mapView ->

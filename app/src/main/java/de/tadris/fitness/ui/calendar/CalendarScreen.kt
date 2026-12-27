@@ -174,15 +174,16 @@ fun CalendarScreen(
                     val weekdays = remember(state.firstDayOfWeek) {
                         CalendarLogic.orderedWeekdays(state.firstDayOfWeek)
                     }
+                    val currentLocale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         weekdays.forEach { dayOfWeek ->
                             Text(
-                                text = dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault())
+                                text = dayOfWeek.getDisplayName(TextStyle.SHORT, currentLocale)
                                     .replace(".", "")
-                                    .uppercase(),
+                                    .uppercase(currentLocale),
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -614,7 +615,7 @@ private fun DetailMetricCell(
 ) {
     Column(modifier = modifier) {
         Text(
-            text = label.uppercase(),
+            text = label,
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,

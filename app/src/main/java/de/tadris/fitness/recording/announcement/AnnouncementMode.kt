@@ -19,7 +19,6 @@
 package de.tadris.fitness.recording.announcement
 
 import android.content.Context
-import androidx.preference.PreferenceManager
 
 enum class AnnouncementMode {
     ALWAYS, HEADPHONES;
@@ -27,7 +26,7 @@ enum class AnnouncementMode {
     companion object {
 
         fun getCurrentMode(context: Context): AnnouncementMode {
-            return when (PreferenceManager.getDefaultSharedPreferences(context)
+            return when (context.getSharedPreferences("${context.packageName}_preferences", Context.MODE_PRIVATE)
                 .getString("announcementMode", "headphones")!!) {
                 "always" -> ALWAYS
                 "headphones" -> HEADPHONES

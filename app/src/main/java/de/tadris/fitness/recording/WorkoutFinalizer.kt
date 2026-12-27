@@ -41,13 +41,14 @@ class WorkoutFinalizer(val context: Context, val workoutDao: WorkoutDao, val wor
     private val workout =
         workoutDao.getWorkoutById(workoutId) ?: throw Exception("Workout not found")
     private var data = WorkoutData.fromWorkout(workoutDao, workout)
-    private val calculatedValues = CalculatedValues(data)
-    
+    private lateinit var calculatedValues: CalculatedValues
+
     fun finalizeWorkout() {
         recalculateElevation()
         smoothElevation()
         updateMSLValues()
         updateRouteSamples()
+        calculatedValues = CalculatedValues(data)
 
         val activeDuration = getActiveDuration()
 
@@ -115,10 +116,11 @@ class WorkoutFinalizer(val context: Context, val workoutDao: WorkoutDao, val wor
 
     fun smoothElevation() {
         val window = 7
+        if (data.samples.isEmpty()) return
         data = data.copy(
             samples = data.samples.mapIndexed { index, sample ->
                 val minIndex = max(index - window, 0)
-                val maxIndex = min(index + window, data.samples.lastIndex)
+                val maxIndex = min(index + window + 1, data.samples.size)
                 val samplesInWindow = data.samples.subList(minIndex, maxIndex)
                 val averageElevation = samplesInWindow.sumOf { it.elevation } / samplesInWindow.size
 
@@ -164,12 +166,16 @@ class WorkoutFinalizer(val context: Context, val workoutDao: WorkoutDao, val wor
         return activeDuration
     }
 
-    private fun getEnergy(typeId: String, activeDuration: Long) = CalorieCalculator(context).calculateEnergy(
-        UserMeasurements.from(context),
-        activeDuration,
-        calculatedValues.getAscentAndDescent().first.roundToInt(),
-        typeId,
-        data.samples.totalDistance / (activeDuration / 1000.0)
-    )
+    private fun getEnergy(typeId: String, activeDuration: Long): Double {
+        if (activeDuration <= 0L) return 0.0
+        val avgSpeed = data.samples.totalDistance / (activeDuration / 1000.0)
+        return CalorieCalculator(context).calculateEnergy(
+            UserMeasurements.from(context),
+            activeDuration,
+            calculatedValues.getAscentAndDescent().first.roundToInt(),
+            typeId,
+            avgSpeed
+        )
+    }
 
 }

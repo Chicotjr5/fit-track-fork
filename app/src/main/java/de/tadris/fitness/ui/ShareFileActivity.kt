@@ -60,7 +60,6 @@ import androidx.compose.ui.unit.dp
 import de.tadris.fitness.R
 import de.tadris.fitness.ui.theme.FitoTrackTheme
 import de.tadris.fitness.util.FitoTrackThemes
-import org.apache.commons.io.IOUtils
 import java.io.IOException
 
 class ShareFileActivity : AppCompatActivity() {
@@ -218,7 +217,7 @@ class ShareFileActivity : AppCompatActivity() {
             ?: throw IOException("Target file not found")
         input.use { src ->
             output.use { dst ->
-                IOUtils.copy(src, dst)
+                src.copyTo(dst)
             }
         }
     }

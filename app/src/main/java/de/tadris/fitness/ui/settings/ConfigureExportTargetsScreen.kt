@@ -31,6 +31,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -173,12 +174,12 @@ fun ConfigureExportTargetsScreen(sourceId: String, onBack: () -> Unit) {
             }
         },
     ) { padding ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding),
-        ) {
-            if (targets.isEmpty()) {
+        if (targets.isEmpty()) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding),
+            ) {
                 Text(
                     text = stringResource(R.string.hintConfigureExportTargets),
                     style = MaterialTheme.typography.bodyLarge,
@@ -187,15 +188,22 @@ fun ConfigureExportTargetsScreen(sourceId: String, onBack: () -> Unit) {
                         .align(Alignment.Center)
                         .padding(20.dp),
                 )
-            } else {
-                LazyColumn {
-                    item {
-                        Text(
-                            text = stringResource(ExportSource.getExplanation(sourceId)),
-                            modifier = Modifier.padding(15.dp),
-                        )
-                    }
-                    items(targets, key = { it.id }) { config ->
+            }
+        } else {
+            LazyColumn(
+                contentPadding = PaddingValues(
+                    top = padding.calculateTopPadding(),
+                    bottom = padding.calculateBottomPadding() + 88.dp,
+                ),
+                modifier = Modifier.fillMaxSize(),
+            ) {
+                item(contentType = "explanation") {
+                    Text(
+                        text = stringResource(ExportSource.getExplanation(sourceId)),
+                        modifier = Modifier.padding(15.dp),
+                    )
+                }
+                items(targets, key = { it.id }, contentType = { "export_target" }) { config ->
                         val targetImpl = config.targetImplementation
                         ListItem(
                             headlineContent = {
@@ -220,8 +228,6 @@ fun ConfigureExportTargetsScreen(sourceId: String, onBack: () -> Unit) {
                 }
             }
         }
-    }
-
     if (showSelectTypeDialog) {
         SelectTargetTypeDialog(
             onDismiss = { showSelectTypeDialog = false },
@@ -360,7 +366,7 @@ private fun HttpPostDialog(
                 OutlinedTextField(
                     value = url,
                     onValueChange = { url = it; error = false },
-                    label = { Text("URL") },
+                    label = { Text(stringResource(R.string.export_target_url)) },
                     isError = error,
                     supportingText = if (error) {
                         { Text(stringResource(R.string.enterValidUrl)) }

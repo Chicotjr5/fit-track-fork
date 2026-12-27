@@ -132,6 +132,12 @@ class StepActivityRecognizer(
             putExtra(RecorderService.EXTRA_WORKOUT_TYPE, WorkoutTypeManager.WORKOUT_TYPE_ID_AUTO)
             putExtra(RecorderService.EXTRA_AUTO_STARTED, true)
         }
-        context.startForegroundService(intent)
+        try {
+            context.startForegroundService(intent)
+        } catch (e: IllegalStateException) {
+            android.util.Log.w("StepActivityRecognizer", "Cannot start RecorderService from background", e)
+        } catch (e: SecurityException) {
+            android.util.Log.w("StepActivityRecognizer", "Missing permission to start RecorderService", e)
+        }
     }
 }

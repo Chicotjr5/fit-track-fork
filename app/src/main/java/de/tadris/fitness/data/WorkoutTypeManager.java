@@ -63,7 +63,7 @@ public class WorkoutTypeManager {
         return instance;
     }
 
-    public WorkoutType getWorkoutTypeById(Context context, String id) {
+    public synchronized WorkoutType getWorkoutTypeById(Context context, String id) {
         buildPresets(context);
 
         WorkoutType retType = null;
@@ -93,18 +93,29 @@ public class WorkoutTypeManager {
     public List<WorkoutType> getAllTypesSorted(Context context) {
         List<WorkoutType> list = getAllTypes(context);
         AppDatabase db = Instance.getInstance(context).db;
-        Collections.sort(list, (o1, o2) -> -Long.compare(db.getLastWorkoutTimeByType(o1.id), db.getLastWorkoutTimeByType(o2.id)));
+        java.util.Map<String, Long> lastTimes = new java.util.HashMap<>();
+        for (WorkoutType type : list) {
+            lastTimes.put(type.id, db.getLastWorkoutTimeByType(type.id));
+        }
+        Collections.sort(list, (o1, o2) -> -Long.compare(
+                lastTimes.getOrDefault(o1.id, 0L),
+                lastTimes.getOrDefault(o2.id, 0L)
+        ));
 
         return list;
     }
 
-    public List<WorkoutType> getAllTypes(Context context) {
+    public synchronized List<WorkoutType> getAllTypes(Context context) {
         buildPresets(context);
         checkForNewTypes(context);
         return new ArrayList<>(allWorkoutTypes); // Return clone to avoid tampering from outside...
     }
 
-    private List<WorkoutType> checkForNewTypes(Context context) {
+    public synchronized void invalidateCache() {
+        allWorkoutTypes.clear();
+    }
+
+    private synchronized List<WorkoutType> checkForNewTypes(Context context) {
         WorkoutType[] fromDatabase = Instance.getInstance(context).db.workoutTypeDao().findAll();
         List<String> existingIDs = new ArrayList<>();
         for (WorkoutType existingType : allWorkoutTypes) {

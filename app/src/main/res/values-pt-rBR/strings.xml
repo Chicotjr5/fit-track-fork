@@ -264,7 +264,7 @@
     <string name="intervalAutoTimeoutTraining">Parada Automática do Exercício</string>
     <string name="pref_auto_timeout_title">Período de Tempo para Auto-Parada</string>
     <string name="currentTime">Tempo Atual</string>
-    <string name="currentTimeStructure">%s %s</string>
+    <string name="currentTimeStructure">%1$s %2$s</string>
     <string name="unlockPhoneStopWorkout">Por favor desbloqueie seu celular para parar a gravação</string>
     <string name="no_workouts_recorded_for_this_activity">Nenhum exercício para essa atividade</string>
     <string name="workout_statistics">Estatística de Exercícios</string>
@@ -377,9 +377,9 @@
     <string name="pref_render_theme_style_info">Nenhum menu disponível para o tema selecionado.</string>
     <string name="downloadMapsTitle">Baixar Mapas</string>
     <string name="downloadMapsSpecifyDirectory">Por favor, primeiro especifique uma pasta para os mapas offline</string>
-    <string name="overwriteMapConfirmation">Sobrescrever os \\\"%s\\\" arquivos de mapas existentes?</string>
+    <string name="overwriteMapConfirmation">Sobrescrever os \"%s\" arquivos de mapas existentes?</string>
     <string name="actionDownloadMap">Baixar mapa</string>
-    <string name="downloadMapConfirmation">Baixar o \\\"%s\\\" arquivo de mapa?</string>
+    <string name="downloadMapConfirmation">Baixar o \"%s\" arquivo de mapa?</string>
     <string name="alreadyDownloading">Um arquivo já está sendo baixado</string>
     <string name="actionCancelDownload">Cancelar o download</string>
     <string name="cancelDownloadConfirmation">Você gostaria de cancelar o download atual?</string>

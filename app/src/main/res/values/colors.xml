@@ -70,4 +70,5 @@
     <color name="locationCircle">#2a7fff</color>
 
     <color name="colorGpsFix">#ff6600</color>
+    <color name="splashScreenBackground">#111112</color>
 </resources>

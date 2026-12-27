@@ -170,23 +170,20 @@ class MapManager(private val activity: Activity) {
     }
 
     private fun loadRenderThemeZip(file: DocumentFile): XmlRenderTheme? {
-        val xmlThemes = ZipXmlThemeResourceProvider.scanXmlThemes(
-            ZipInputStream(
-                BufferedInputStream(contentResolver.openInputStream(file.uri))
-            )
-        )
+        val xmlThemes = contentResolver.openInputStream(file.uri)?.use { stream ->
+            ZipInputStream(BufferedInputStream(stream)).use { zip ->
+                ZipXmlThemeResourceProvider.scanXmlThemes(zip)
+            }
+        }.orEmpty()
         // For the first zip file: load first theme of its content as XmlRenderTheme
         return if (xmlThemes.isNotEmpty()) {
-            ZipRenderTheme(
-                xmlThemes[0],
-                ZipXmlThemeResourceProvider(
-                    ZipInputStream(
-                        BufferedInputStream(
-                            contentResolver.openInputStream(file.uri)
-                        )
-                    )
+            val stream = contentResolver.openInputStream(file.uri) ?: return null
+            ZipInputStream(BufferedInputStream(stream)).use { zip ->
+                ZipRenderTheme(
+                    xmlThemes[0],
+                    ZipXmlThemeResourceProvider(zip)
                 )
-            )
+            }
         } else {
             null
         }

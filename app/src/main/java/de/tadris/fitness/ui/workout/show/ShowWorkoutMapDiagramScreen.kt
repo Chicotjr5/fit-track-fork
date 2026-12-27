@@ -55,6 +55,7 @@ import de.tadris.fitness.ui.map.WorkoutMapContentState
 import de.tadris.fitness.ui.map.WorkoutMapScreen
 import kotlinx.serialization.Serializable
 
+@androidx.annotation.Keep
 @Serializable
 enum class DiagramType { SPEED, HEIGHT, HEART_RATE }
 

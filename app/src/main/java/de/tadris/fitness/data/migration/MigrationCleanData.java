@@ -21,9 +21,7 @@ package de.tadris.fitness.data.migration;
 
 import android.content.Context;
 
-import org.apache.commons.io.FileUtils;
-
-import java.io.IOException;
+import java.io.File;
 
 public class MigrationCleanData extends Migration {
 
@@ -33,10 +31,17 @@ public class MigrationCleanData extends Migration {
 
     @Override
     public void migrate() {
-        try {
-            FileUtils.cleanDirectory(context.getFilesDir());
-        } catch (IOException e) {
-            e.printStackTrace();
+        deleteChildren(context.getFilesDir());
+    }
+
+    private void deleteChildren(File dir) {
+        File[] children = dir.listFiles();
+        if (children == null) return;
+        for (File child : children) {
+            if (child.isDirectory()) {
+                deleteChildren(child);
+            }
+            child.delete();
         }
     }
 }

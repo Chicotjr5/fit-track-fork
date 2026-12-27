@@ -160,13 +160,17 @@ class OAuthAuthentication : FitoTrackActivity() {
         if (code != null) {
             handleAuthorizationCode(code, object : Listener {
                 override fun authenticationComplete() {
-                    setResult(RESULT_OK)
-                    finish()
+                    runOnUiThread {
+                        setResult(RESULT_OK)
+                        finishAndReset()
+                    }
                 }
 
                 override fun authenticationFailed() {
-                    setResult(RESULT_CANCELED)
-                    finish()
+                    runOnUiThread {
+                        setResult(RESULT_CANCELED)
+                        finishAndReset()
+                    }
                 }
             })
         } else {

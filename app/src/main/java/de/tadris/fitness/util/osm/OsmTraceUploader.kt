@@ -49,6 +49,9 @@ class OsmTraceUploader(
             cutSamples(mutableSamples, last = false)
             cutSamples(mutableSamples, last = true)
         }
+        if (mutableSamples.isEmpty()) {
+            throw IllegalStateException("Workout is too short to upload after trimming start and end")
+        }
 
         val osm = OsmConnection("https://api.openstreetmap.org/api/0.6/", "Fit-Track_Fork", oauthToken)
 
@@ -72,10 +75,11 @@ class OsmTraceUploader(
     }
 
     private fun cutSamples(mutableSamples: MutableList<RouteSample>, last: Boolean) {
+        if (mutableSamples.isEmpty()) return
         var distance = 0.0
         var count = 0
         var lastSample = mutableSamples.removeAt(if (last) mutableSamples.lastIndex else 0)
-        while (distance < CUT_DISTANCE) {
+        while (distance < CUT_DISTANCE && mutableSamples.isNotEmpty()) {
             val current = mutableSamples.removeAt(if (last) mutableSamples.lastIndex else 0)
             distance += lastSample.toLatLong().sphericalDistance(current.toLatLong())
             count++

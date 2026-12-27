@@ -58,6 +58,8 @@ private class WorkoutMapHolder {
     var highlightCircle: FixedPixelCircle? = null
     var currentSelectedSample: RouteSample? = null
     var currentPrimaryColor: Int? = null
+    var currentColoring: WorkoutMapColoring? = null
+    var zoomRunnable: Runnable? = null
 }
 
 @Composable
@@ -106,17 +108,21 @@ internal fun WorkoutMap(
                 mapView.addLayer(workoutLayer)
 
                 val bounds: BoundingBox = workoutLayer.boundingBox.extendMeters(50)
-                mapView.postDelayed({
+                val zoomRunnable = Runnable {
+                    val dim = mapView.dimension ?: return@Runnable
+                    if (dim.width <= 0 || dim.height <= 0) return@Runnable
                     mapView.model.mapViewPosition.mapPosition = MapPosition(
                         bounds.centerPoint,
                         LatLongUtils.zoomForBounds(
-                            mapView.dimension,
+                            dim,
                             bounds,
                             mapView.model.displayModel.tileSize
                         )
                     )
                     mapView.animate().alpha(1f).setDuration(1000).start()
-                }, 500)
+                }
+                holder.zoomRunnable = zoomRunnable
+                mapView.postDelayed(zoomRunnable, 500)
 
                 mapView.alpha = 0f
                 mapView.isClickable = clickable
@@ -162,13 +168,16 @@ internal fun WorkoutMap(
                     layer.setFallbackColoringStrategy(SimpleColoringStrategy(primaryColor))
                     layer.setColoringStrategy(data, coloringStrategy)
                 }
-                when (coloring) {
-                    WorkoutMapColoring.FollowPreference -> {}
-                    WorkoutMapColoring.None -> layer.setSampleConverter(data, null)
-                    is WorkoutMapColoring.Custom -> layer.setSampleConverter(
-                        data,
-                        coloring.converter
-                    )
+                if (holder.currentColoring != coloring) {
+                    holder.currentColoring = coloring
+                    when (coloring) {
+                        WorkoutMapColoring.FollowPreference -> {}
+                        WorkoutMapColoring.None -> layer.setSampleConverter(data, null)
+                        is WorkoutMapColoring.Custom -> layer.setSampleConverter(
+                            data,
+                            coloring.converter
+                        )
+                    }
                 }
                 if (holder.currentSelectedSample != selectedSample) {
                     holder.currentSelectedSample = selectedSample
@@ -185,6 +194,9 @@ internal fun WorkoutMap(
                 onMapUpdate?.invoke(mapView)
             },
             onRelease = { mapView ->
+                holder.zoomRunnable?.let { mapView.removeCallbacks(it) }
+                holder.zoomRunnable = null
+                mapView.animate().cancel()
                 mapView.destroyAll()
                 // Do not call AndroidGraphicFactory.clearResourceMemoryCache() here —
                 // destroyAll() only interrupts the rendering thread, so it may still be

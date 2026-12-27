@@ -307,9 +307,9 @@
     <string name="cancelDownloadConfirmation">Queres cancelar a descarga actual\?</string>
     <string name="actionCancelDownload">Cancelar a descarga</string>
     <string name="alreadyDownloading">Xa se está descargando un ficheiro</string>
-    <string name="downloadMapConfirmation">Queres descargar o ficheiro de mapa \\\"%s\"\\\?</string>
+    <string name="downloadMapConfirmation">Queres descargar o ficheiro de mapa \"%s"?</string>
     <string name="actionDownloadMap">Descargar mapa</string>
-    <string name="overwriteMapConfirmation">Sobrescribir o ficheiro de mapas existente \\\"%s\"\\\?</string>
+    <string name="overwriteMapConfirmation">Sobrescribir o ficheiro de mapas existente \"%s"?</string>
     <string name="downloadMapsSpecifyDirectory">Indica o directorio para os mapas sen conexión</string>
     <string name="downloadMapsTitle">Descargar Mapas</string>
     <string name="recordingPermissionNotGrantedMessage">FitoTrack precisa do permiso de acceso á localización para seguir a túa actividade. FitoTrack tamén recolle datos de localización cando a app está en segundo plano ou a coa pantalla apagada para poder gravar as actividades. Os datos de localización permanecen en todo momento no teu dispositivo a non ser que queiras compartilos de xeito explícito.</string>
@@ -415,7 +415,7 @@
     <string name="workoutFrequency">Frecuencia</string>
     <string name="workoutSets">Conxuntos</string>
     <string name="workoutRepetitions">Repeticións</string>
-    <string name="currentTimeStructure">%s %s</string>
+    <string name="currentTimeStructure">%1$s %2$s</string>
     <string name="unitHertzLong">Hercios</string>
     <string name="workoutCurrentFrequency">Frecuencia actual</string>
     <string name="workoutAvgFrequencyLong">Frecuencia media</string>

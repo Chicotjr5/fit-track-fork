@@ -52,6 +52,8 @@ public interface IWorkoutImporter {
     }
 
     default int importWorkout(Context context, File file) throws IOException {
-        return importWorkout(context, Files.newInputStream(file.toPath()));
+        try (InputStream input = Files.newInputStream(file.toPath())) {
+            return importWorkout(context, input);
+        }
     }
 }

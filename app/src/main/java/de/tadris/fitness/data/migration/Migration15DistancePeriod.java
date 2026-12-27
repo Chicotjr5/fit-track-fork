@@ -22,8 +22,6 @@ package de.tadris.fitness.data.migration;
 import android.content.Context;
 import android.content.SharedPreferences;
 
-import androidx.preference.PreferenceManager;
-
 public class Migration15DistancePeriod extends Migration {
 
     public Migration15DistancePeriod(Context context, MigrationListener listener) {
@@ -32,7 +30,7 @@ public class Migration15DistancePeriod extends Migration {
 
     @Override
     public void migrate() {
-        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(context);
+        SharedPreferences preferences = context.getSharedPreferences(context.getPackageName() + "_preferences", Context.MODE_PRIVATE);
         int value = preferences.getInt("spokenUpdateDistancePeriod", 0);
         preferences.edit().putFloat("spokenUpdateDistancePeriod2", (float) value).commit();
     }

@@ -21,7 +21,6 @@ package de.tadris.fitness.util;
 
 import android.app.UiModeManager;
 import android.content.Context;
-import android.preference.PreferenceManager;
 
 import androidx.annotation.StyleRes;
 import androidx.appcompat.app.AppCompatDelegate;
@@ -68,7 +67,7 @@ public class FitoTrackThemes {
     }
 
     private int getThemeSetting() {
-        String setting = PreferenceManager.getDefaultSharedPreferences(context).getString("themeSetting", String.valueOf(THEME_SETTING_LIGHT));
+        String setting = context.getSharedPreferences(context.getPackageName() + "_preferences", Context.MODE_PRIVATE).getString("themeSetting", String.valueOf(THEME_SETTING_AUTO));
         return Integer.parseInt(setting);
     }
 

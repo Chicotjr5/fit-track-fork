@@ -35,16 +35,26 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import de.tadris.fitness.Instance
 import de.tadris.fitness.R
 import de.tadris.fitness.data.IntervalSet
 import de.tadris.fitness.ui.settings.ClickableSettingsItem
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -54,12 +64,25 @@ fun ManageIntervalSetsScreen(
 ) {
     val context = LocalContext.current
     val dao = remember { Instance.getInstance(context).db.intervalDao() }
+    val scope = rememberCoroutineScope()
 
-    var sets by remember { mutableStateOf(dao.getVisibleSets().toList()) }
+    var sets by remember { mutableStateOf<List<IntervalSet>>(emptyList()) }
+    var refreshKey by remember { mutableIntStateOf(0) }
     var showCreateDialog by remember { mutableStateOf(false) }
 
-    fun refresh() {
-        sets = dao.getVisibleSets().toList()
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                refreshKey++
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+    LaunchedEffect(refreshKey) {
+        sets = withContext(Dispatchers.IO) { dao.getVisibleSets().toList() }
     }
 
     Scaffold(
@@ -81,7 +104,7 @@ fun ManageIntervalSetsScreen(
     ) { padding ->
         LazyColumn(contentPadding = padding) {
             if (sets.isEmpty()) {
-                item {
+                item(contentType = "hint") {
                     ClickableSettingsItem(
                         title = stringResource(R.string.hintManageIntervalSets),
                         enabled = false,
@@ -89,7 +112,7 @@ fun ManageIntervalSetsScreen(
                     )
                 }
             }
-            items(sets) { set ->
+            items(sets, key = { it.id }, contentType = { "interval_set" }) { set ->
                 ClickableSettingsItem(
                     title = set.name,
                     onClick = { onEditSet(set.id) },
@@ -107,10 +130,12 @@ fun ManageIntervalSetsScreen(
                     this.name = name
                     state = IntervalSet.STATE_VISIBLE
                 }
-                dao.insertIntervalSet(set)
                 showCreateDialog = false
-                refresh()
-                onEditSet(set.id)
+                scope.launch {
+                    withContext(Dispatchers.IO) { dao.insertIntervalSet(set) }
+                    refreshKey++
+                    onEditSet(set.id)
+                }
             },
         )
     }

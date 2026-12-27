@@ -293,7 +293,7 @@
     <string name="intervalAutoTimeoutTraining">Batas waktu workout otomatis</string>
     <string name="pref_auto_timeout_title">Rentang waktu henti otomatis</string>
     <string name="currentTime">Waktu saat ini</string>
-    <string name="currentTimeStructure">%s %s</string>
+    <string name="currentTimeStructure">%1$s %2$s</string>
     <string name="unlockPhoneStopWorkout">Harap buka kunci ponsel Anda untuk menghentikan perekaman</string>
     <string name="no_workouts_recorded_for_this_activity">Tidak ada workout untuk aktivitas ini</string>
     <string name="workout_statistics">Statistik workout</string>

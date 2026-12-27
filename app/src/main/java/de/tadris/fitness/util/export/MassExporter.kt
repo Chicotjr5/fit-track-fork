@@ -38,14 +38,16 @@ class MassExporter(
     private val output = file.outputStream()
     private val zipOut = ZipOutputStream(output)
 
-    fun export(){
-        val workouts = workoutDao.getWorkouts()
-        workouts.forEachIndexed { index, workout ->
-            listener?.onProgressUpdate(index * 100 / workouts.size)
-            exportWorkout(index, workout)
+    fun export() {
+        zipOut.use {
+            output.use {
+                val workouts = workoutDao.getWorkouts()
+                workouts.forEachIndexed { index, workout ->
+                    listener?.onProgressUpdate(index * 100 / workouts.size)
+                    exportWorkout(index, workout)
+                }
+            }
         }
-        zipOut.close()
-        output.close()
         listener?.onProgressUpdate(100)
     }
 
@@ -53,7 +55,7 @@ class MassExporter(
         val data = WorkoutData.fromWorkout(workoutDao, workout)
         if (!data.hasRouteData) return // skip workouts that doesn't contain any location data
         val zipEntryName =
-            String.format("%05d", index) + "_" + workout.getWorkoutType(context) + ".gpx";
+            String.format(java.util.Locale.ROOT, "%05d", index) + "_" + workout.getWorkoutType(context) + ".gpx";
         val entry = ZipEntry(zipEntryName)
 
         zipOut.putNextEntry(entry)

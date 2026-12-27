@@ -442,7 +442,7 @@
         <item quantity="other">%d satelitů</item>
     </plurals>
     <string name="preferenceCurrentSpeedAverageTimeSummary">Nahradit aktuální rychlost průměrnou</string>
-    <string name="currentTimeStructure">%s %s</string>
+    <string name="currentTimeStructure">%1$s %2$s</string>
     <string name="actionApply">Použít</string>
     <string name="launchError">Aplikaci se nepodařilo spustit</string>
     <string name="upperPaceLimit">Horní hranice tempa</string>

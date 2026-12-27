@@ -53,7 +53,7 @@ class TTSController(private val context: Context, val id: String = DEFAULT_TTS_C
     private val currentMode = AnnouncementMode.getCurrentMode(context)
     private val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
     private val audioFocusManager = AudioFocusManager(audioManager)
-    private val queuedUtterances = HashSet<String>();
+    private val queuedUtterances = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
 
     private fun ttsReady(status: Int) {
         isTtsAvailable =
@@ -159,10 +159,11 @@ class TTSController(private val context: Context, val id: String = DEFAULT_TTS_C
      * Use [.destroy] instead, if you don't care about that.
      */
     fun destroyWhenDone() {
+        if (isDestroyed) return
         val destroyTimer = Timer("TTS_Destroy")
-        destroyTimer.scheduleAtFixedRate(object : TimerTask() {
+        destroyTimer.schedule(object : TimerTask() {
             override fun run() {
-                if (!textToSpeech.isSpeaking) {
+                if (isDestroyed || !textToSpeech.isSpeaking) {
                     destroy()
                     cancel()
                     destroyTimer.cancel()
@@ -175,13 +176,23 @@ class TTSController(private val context: Context, val id: String = DEFAULT_TTS_C
         override fun onStart(utteranceId: String) {}
 
         override fun onDone(utteranceId: String) {
-            queuedUtterances.remove(utteranceId);
+            removeAndAbandonIfIdle(utteranceId)
+        }
 
+        @Deprecated("Deprecated in Java")
+        override fun onError(utteranceId: String) {
+            removeAndAbandonIfIdle(utteranceId)
+        }
+
+        override fun onStop(utteranceId: String, interrupted: Boolean) {
+            removeAndAbandonIfIdle(utteranceId)
+        }
+
+        private fun removeAndAbandonIfIdle(utteranceId: String) {
+            queuedUtterances.remove(utteranceId)
             if (queuedUtterances.isEmpty()) {
                 audioFocusManager.abandonFocus()
             }
         }
-
-        override fun onError(utteranceId: String) {}
     }
 }

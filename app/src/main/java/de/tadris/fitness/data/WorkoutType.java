@@ -159,7 +159,7 @@ public class WorkoutType implements Serializable {
     @JsonIgnore
     @PluralsRes
     public int getRepeatingExerciseNameOrDefault() {
-        if (repeatingExerciseName > 0) return repeatingExerciseName;
+        if (repeatingExerciseName != 0) return repeatingExerciseName;
         WorkoutCapability repetitionCapability = getRepetitionCapability();
         return repetitionCapability != null ? repetitionCapability.getRepetitionName() : R.plurals.workoutRepetition;
     }

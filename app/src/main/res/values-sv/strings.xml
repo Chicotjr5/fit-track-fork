@@ -211,7 +211,7 @@
     <string name="autoStartCountdownMsgGps">Startar träningspasset så snart GPS-positionen är tillräckligt precis</string>
     <string name="downloading">Laddar ned…</string>
     <string name="alreadyDownloading">En fil håller redan på att laddas ned</string>
-    <string name="overwriteMapConfirmation">Ska den existerande kartfilen \\\"%s\\\" skrivas över\?</string>
+    <string name="overwriteMapConfirmation">Ska den existerande kartfilen \"%s\" skrivas över?</string>
     <string name="downloadMapsTitle">Ladda ned kartor</string>
     <string name="heartRateNotAvailable">Puls är för närvarande inte tillgängligt.</string>
     <string name="workoutStopped">Träningspass stoppat</string>
@@ -267,7 +267,7 @@
     <string name="unitYardsPlural">Yard</string>
     <string name="unitKilometersPerHour">Kilometer i timmen</string>
     <string name="unitHertzLong">Hertz</string>
-    <string name="currentTimeStructure">%s %s</string>
+    <string name="currentTimeStructure">%1$s %2$s</string>
     <string name="editWorkout">Redigera träningspass</string>
     <string name="aboutTitle">Om</string>
     <string name="aboutVersion">Version</string>
@@ -293,7 +293,7 @@
     <string name="workoutResumed">Träningspass återupptaget</string>
     <string name="workoutPaused">Träningspass pausat</string>
     <string name="actionSave">Spara</string>
-    <string name="downloadMapConfirmation">Ladda ned kartfilen \\\"%s\\\"\?</string>
+    <string name="downloadMapConfirmation">Ladda ned kartfilen \"%s\"?</string>
     <string name="actionDownloadMap">Ladda ned karta</string>
     <string name="announcementSuppressDuringCall">Förhindra under telefonsamtal</string>
     <string name="invalidNumberFormat">Ogiltigt nummerformat.</string>

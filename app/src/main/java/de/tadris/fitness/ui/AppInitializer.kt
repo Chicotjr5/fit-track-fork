@@ -60,6 +60,13 @@ class AppInitializer(application: Application) : AndroidViewModel(application), 
         viewModelScope.launch { runInit() }
     }
 
+    fun consumeRunningWorkout() {
+        val current = _state.value
+        if (current is InitState.Ready && current.runningWorkout != null) {
+            _state.value = current.copy(runningWorkout = null)
+        }
+    }
+
     private suspend fun runInit() {
         try {
             val context = getApplication<Application>()

@@ -65,7 +65,8 @@ class ImportViewModel(application: Application) : AndroidViewModel(application) 
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 val stream = getApplication<Application>().contentResolver.openInputStream(uri)
-                IOHelper.GpxImporter.importWorkout(getApplication(), stream)
+                    ?: throw IllegalStateException("Cannot open file")
+                stream.use { IOHelper.GpxImporter.importWorkout(getApplication(), it) }
                 _uiState.value = ImportUiState.Done(1)
             } catch (e: Exception) {
                 _uiState.value =
@@ -87,7 +88,8 @@ class ImportViewModel(application: Application) : AndroidViewModel(application) 
                     try {
                         val stream =
                             getApplication<Application>().contentResolver.openInputStream(file.uri)
-                        IOHelper.GpxImporter.importWorkout(getApplication(), stream)
+                                ?: throw IllegalStateException("Cannot open file")
+                        stream.use { IOHelper.GpxImporter.importWorkout(getApplication(), it) }
                         imported++
                     } catch (e: Exception) {
                         if (imported == 0 && i == files.size - 1) throw e

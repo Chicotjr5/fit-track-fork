@@ -19,28 +19,31 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
--dontobfuscate
 -keepattributes SourceFile,LineNumberTable
 
--keepattributes *Annotation*
+# Woodstox StAX factories loaded via ServiceLoader by Jackson XmlMapper
+-keep class com.ctc.wstx.stax.WstxInputFactory { public <init>(); }
+-keep class com.ctc.wstx.stax.WstxOutputFactory { public <init>(); }
+-keep class com.ctc.wstx.stax.WstxEventFactory { public <init>(); }
 
--keep class javax.xml.stream.** { *; }
--keep class com.ctc.wstx.** { *; }
+# GPX XML export/import models
 -keep class de.tadris.fitness.util.export.gpx.model.** { *; }
--keep class de.tadris.fitness.data.** { *; } # this includes several classes used in backup serialization
 
-# StAX factory implementation from stax-api is loaded via service loader at runtime
-# by Jackson XmlMapper — R8 would strip it without a direct code reference
--keep class com.bea.xml.stream.** { *; }
--keepclassmembers class * {
-    @org.greenrobot.eventbus.Subscribe <methods>;
-}
--keep enum org.greenrobot.eventbus.ThreadMode { *; }
-
-# And if you use AsyncExecutor:
--keepclassmembers class * extends org.greenrobot.eventbus.util.ThrowableFailureEvent {
-    <init>(java.lang.Throwable);
-}
+# JSON backup serialization models (avoid keeping DAOs, migrations, calculators, etc.)
+-keep class de.tadris.fitness.data.backup.model.** { *; }
+-keep class de.tadris.fitness.data.WorkoutData { *; }
+-keep class de.tadris.fitness.data.Workout { *; }
+-keep class de.tadris.fitness.data.WorkoutType { *; }
+-keep class de.tadris.fitness.data.WorkoutSample { *; }
+-keep class de.tadris.fitness.data.RouteSample { *; }
+-keep class de.tadris.fitness.data.HeartRateSample { *; }
+-keep class de.tadris.fitness.data.RepetitionSample { *; }
+-keep class de.tadris.fitness.data.WorkoutPause { *; }
+-keep class de.tadris.fitness.data.WorkoutEvent { *; }
+-keep class de.tadris.fitness.data.StepSample { *; }
+-keep class de.tadris.fitness.data.Interval { *; }
+-keep class de.tadris.fitness.data.IntervalSet { *; }
+-keep class de.tadris.fitness.data.ExportTargetConfiguration { *; }
 
 -dontwarn org.codehaus.stax2.validation.XMLValidationSchemaFactory$*
 -dontwarn aQute.bnd.annotation.spi.ServiceProvider
@@ -52,7 +55,3 @@
 -dontwarn org.osgi.framework.BundleActivator
 -dontwarn org.osgi.framework.BundleContext
 -dontwarn org.osgi.framework.ServiceRegistration
-# R8 full mode strips the generic signature of anonymous TypeReference subclasses
-# (e.g. object : TypeReference<List<X>>() {}) unless TypeReference itself is kept
--keep,allowobfuscation,allowshrinking class com.fasterxml.jackson.core.type.TypeReference
--keep,allowobfuscation,allowshrinking class * extends com.fasterxml.jackson.core.type.TypeReference

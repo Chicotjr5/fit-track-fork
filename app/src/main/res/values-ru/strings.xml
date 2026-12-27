@@ -300,7 +300,7 @@
     <string name="ttsMinuteSecondCountdownAnnouncement"> <xliff:g example="1 minute" id="mins">%1$s</xliff:g> и <xliff:g example="7 seconds" id="secs">%2$s</xliff:g> до запуска </string>
     <string name="nfcStartTitle">Сканирование для запуска</string>
     <string name="noAutoStartDelay">Нет</string>
-    <string name="overwriteMapConfirmation">Переписать существующий файл карты %s\?</string>
+    <string name="overwriteMapConfirmation">Переписать существующий файл карты %s?</string>
     <string name="pref_auto_start_mode_unknown">Неизвестно (не использовать)</string>
     <string name="nfcStartSummary">Если включено, можно начинать и прекращать тренировки, сканируя метку NFC</string>
     <string name="manageAutoStartModeSummary">Изменить режим автоматического запуска тренировок</string>
@@ -353,7 +353,7 @@
     <string name="downloadSuccess">Скачано</string>
     <string name="cancelDownloadConfirmation">Вы хотите отменить текущее скачивание\?</string>
     <string name="actionCancelDownload">Отменить скачивание</string>
-    <string name="downloadMapConfirmation">Скачать файл карты %s\?</string>
+    <string name="downloadMapConfirmation">Скачать файл карты %s?</string>
     <string name="actionDownloadMap">Скачать карту</string>
     <string name="downloadMapsSpecifyDirectory">Пожалуйста, сначала выберите папку для хранения автономных карт</string>
     <string name="downloadMapsTitle">Скачать карты</string>
@@ -394,7 +394,7 @@
     <string name="pref_render_theme_style">Стиль рендеринга</string>
     <string name="pref_map_directory">Папка для автономных карт</string>
     <string name="recordingActivityPermissionMessage">Приложению FitoTrack требуется разрешение на отслеживание физической активности для записи тренировок в помещении.</string>
-    <string name="currentTimeStructure">%s %s</string>
+    <string name="currentTimeStructure">%1$s %2$s</string>
     <string name="unitHertzLong">Герц</string>
     <string name="pref_step_length">Длина шага</string>
     <string name="workoutTypeTreadmill">Беговая дорожка</string>

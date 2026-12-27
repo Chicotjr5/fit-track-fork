@@ -35,11 +35,10 @@ import java.util.Date
 import java.util.UUID
 
 class GpxImporter : IWorkoutImporter {
-    private lateinit var gpx: Gpx
 
     @Throws(IOException::class)
     override fun readWorkouts(input: InputStream?): WorkoutImportResult {
-        getGpx(input)
+        val gpx = getGpx(input)
 
         require(
             !(gpx.getTrk().isEmpty()
@@ -49,37 +48,62 @@ class GpxImporter : IWorkoutImporter {
 
         val workouts = mutableListOf<WorkoutData>()
         for (track in gpx.getTrk()) {
-            workouts.add(getWorkoutDataFromTrack(track))
+            workouts.add(getWorkoutDataFromTrack(track, gpx))
         }
 
         return WorkoutImportResult(workouts)
     }
 
     @Throws(IOException::class)
-    private fun getGpx(input: InputStream?) {
+    private fun getGpx(input: InputStream?): Gpx {
         val mapper = XmlMapper()
         mapper.configure(JsonParser.Feature.IGNORE_UNDEFINED, true)
-        gpx = mapper.readValue(input, Gpx::class.java)
+        return mapper.readValue(input, Gpx::class.java)
     }
 
-    private fun getWorkoutDataFromTrack(track: Track): WorkoutData {
-        val firstSegment = track.getTrkseg().first()
-        val firstPoint = firstSegment.getTrkpt().first()
+    private fun getWorkoutDataFromTrack(track: Track, gpx: Gpx): WorkoutData {
+        val parsedPoints = track.trkseg.asSequence()
+            .flatMap { it.trkpt }
+            .map { point ->
+                val timeStr = point.time
+                if (timeStr.isNullOrEmpty()) {
+                    throw RuntimeException("The GPX file doesn't include timestamps.")
+                }
+                point to parseDate(timeStr).time
+            }
+            .sortedBy { it.second }
+            .toList()
 
-        val startTime = firstPoint.time
+        require(parsedPoints.isNotEmpty()) { "given GPX file does not contain location data" }
 
-        if (startTime == null || startTime.isEmpty()) {
-            throw RuntimeException("The GPX file doesn't include timestamps.")
+        val start = parsedPoints.first().second
+        val end = parsedPoints.last().second
+
+        val routeSamples = parsedPoints.map { (point, timestamp) ->
+            RouteSample(
+                workoutId = -1,
+                timestamp = timestamp,
+                relativeTime = -1,
+                latitude = point.lat,
+                longitude = point.lon,
+                elevation = point.ele,
+                elevationMSL = point.ele, // MSL from GPX
+                speed = point.extensions?.speed ?: 0.0,
+                pressure = -1f
+            )
         }
 
-        val index = firstSegment.getTrkpt().size
-        val lastTime = firstSegment.getTrkpt()[index - 1].time
-        val start = parseDate(startTime).time
-        val end = parseDate(lastTime).time
-
-        val routeSamples = track.getRouteSamples()
-
-        val heartRateSamples = track.getHrSamples()
+        val heartRateSamples = parsedPoints.mapNotNull { (point, timestamp) ->
+            val hr = point.extensions?.gpxTpxExtension?.hr ?: 0
+            if (hr > 0) {
+                HeartRateSample(
+                    workoutId = -1,
+                    timestamp = timestamp,
+                    relativeTime = -1,
+                    heartRate = hr
+                )
+            } else null
+        }
 
         val workout = Workout(
             id = -1,
@@ -87,7 +111,7 @@ class GpxImporter : IWorkoutImporter {
             start = start,
             end = end,
             activeDuration = end - start,
-            comment = track.getComment(),
+            comment = track.getComment(gpx),
             distance = 0.0,
             repetitions = 0,
             energy = 0.0,
@@ -105,38 +129,9 @@ class GpxImporter : IWorkoutImporter {
         )
     }
 
-    private fun Track.getSortedTrkpt() = trkseg.asSequence().flatMap { it.trkpt }
-        .sortedBy { parseDate(it.time).time }
-
-    private fun Track.getRouteSamples() = getSortedTrkpt().map { point ->
-        RouteSample(
-            workoutId = -1,
-            timestamp = parseDate(point.time).time,
-            relativeTime = -1,
-            latitude = point.lat,
-            longitude = point.lon,
-            elevation = point.ele,
-            elevationMSL = point.ele, // MSL from GPX
-            speed = point.extensions?.speed ?: 0.0,
-            pressure = -1f
-        )
-    }.toList()
-
-    private fun Track.getHrSamples() = getSortedTrkpt().mapNotNull { point ->
-        val hr = point.extensions?.gpxTpxExtension?.hr ?: 0
-        return@mapNotNull if(hr > 0){
-            HeartRateSample(
-                workoutId = -1,
-                timestamp = parseDate(point.time).time,
-                relativeTime = -1,
-                heartRate = hr
-            )
-        } else null
-    }.toList()
-
     private fun Track.getTypeId() = getTypeIdById(getType())
 
-    private fun Track.getComment() = when {
+    private fun Track.getComment(gpx: Gpx) = when {
         name != null -> name
         desc != null -> desc
         gpx.metadata?.name != null -> gpx.metadata.name

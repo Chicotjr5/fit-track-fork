@@ -21,7 +21,6 @@ package de.tadris.fitness.util;
 
 import android.content.Context;
 
-import org.apache.commons.io.IOUtils;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -56,16 +55,19 @@ public class AltitudeCorrection {
     }
 
     private void findOffset() throws IOException {
-        InputStream inputStream = context.getResources().openRawResource(R.raw.geoids);
-        List<String> list = IOUtils.readLines(inputStream, StandardCharsets.UTF_8);
-        for (String line : list) {
-            String[] data = line.split(",");
-            int lat = Integer.parseInt(data[0]);
-            int lon = Integer.parseInt(data[1]);
-            double offset = Double.parseDouble(data[2]);
-            if (lat == this.latitude && lon == this.longitude) {
-                this.offset = offset;
-                return;
+        try (InputStream inputStream = context.getResources().openRawResource(R.raw.geoids);
+             java.io.BufferedReader reader = new java.io.BufferedReader(
+                     new java.io.InputStreamReader(inputStream, StandardCharsets.UTF_8))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                String[] data = line.split(",");
+                if (data.length < 3) continue;
+                int lat = Integer.parseInt(data[0]);
+                int lon = Integer.parseInt(data[1]);
+                if (lat == this.latitude && lon == this.longitude) {
+                    this.offset = Double.parseDouble(data[2]);
+                    return;
+                }
             }
         }
     }

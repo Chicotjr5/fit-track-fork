@@ -97,7 +97,7 @@ fun RecordingActiveBottomSheet(
 
         // Elapsed label
         Text(
-            text = stringResource(R.string.recording_elapsed).uppercase(),
+            text = stringResource(R.string.recording_elapsed),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.fillMaxWidth(),
@@ -241,9 +241,9 @@ fun HoldToStopButton(onStop: () -> Unit) {
                 }
             }
 
-            // Progress arc ring
-            val p = progress.value
+            // Progress arc ring (read progress inside Canvas to defer to Draw phase)
             Canvas(modifier = Modifier.fillMaxSize()) {
+                val p = progress.value
                 if (p > 0f) {
                     val strokeWidth = 4.dp.toPx()
                     drawArc(

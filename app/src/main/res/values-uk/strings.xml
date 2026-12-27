@@ -178,7 +178,7 @@
     <string name="unitHertzLong">Герц</string>
     <string name="unitHeartBeatsPerMinute">уд./хв</string>
     <string name="manageAutoTimeoutSummary">Змінити інтервал для автоматичної зупинки тренування</string>
-    <string name="currentTimeStructure">%s:%s</string>
+    <string name="currentTimeStructure">%1$s:%2$s</string>
     <string name="no_workouts_recorded_for_this_activity">Немає тренувань такого типу</string>
     <string name="month">Місяць</string>
     <string name="replace">Замінити</string>
@@ -406,9 +406,9 @@
     <string name="pref_render_theme_style_info">Для обраної теми немає меню.</string>
     <string name="downloadMapsTitle">Завантажити карти</string>
     <string name="downloadMapsSpecifyDirectory">Спочатку вкажіть каталог для завантажених карт</string>
-    <string name="overwriteMapConfirmation">Перезаписати існуючий файл \\\"%s\\\" карти\?</string>
+    <string name="overwriteMapConfirmation">Перезаписати існуючий файл \"%s\" карти?</string>
     <string name="actionDownloadMap">Завантажити карту</string>
-    <string name="downloadMapConfirmation">Завантажити \\\"%s\\\" файл карти\?</string>
+    <string name="downloadMapConfirmation">Завантажити \"%s\" файл карти?</string>
     <string name="in_the_diagram_screen_track_style">На екрані діаграми</string>
     <string name="rainbow_warrior">Веселковий воїн</string>
     <string name="light_theme">Світла</string>

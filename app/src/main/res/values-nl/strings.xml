@@ -347,9 +347,9 @@
     <string name="cancelDownloadConfirmation">Wil je de huidige download annuleren?</string>
     <string name="actionCancelDownload">Download annuleren</string>
     <string name="alreadyDownloading">Er wordt al een bestand gedownload</string>
-    <string name="downloadMapConfirmation">Wil je de kaart \\\"%s\\\" downloaden\?</string>
+    <string name="downloadMapConfirmation">Wil je de kaart \"%s\" downloaden?</string>
     <string name="actionDownloadMap">Kaart downloaden</string>
-    <string name="overwriteMapConfirmation">Wil je de bestaande kaart \\\"%s\\\" overschrijven\?</string>
+    <string name="overwriteMapConfirmation">Wil je de bestaande kaart \"%s\" overschrijven?</string>
     <string name="downloadMapsSpecifyDirectory">Geef eerst een map op voor lokale kaarten</string>
     <string name="downloadMapsTitle">Kaarten downloaden</string>
     <string name="recordingPermissionNotGrantedMessage">FitoTrack heeft locatietoestemming nodig om je bewegingen tijdens de training te volgen. FitoTrack verzamelt ook locatiegegevens terwijl de app op de achtergrond is of het scherm is uitgeschakeld om je trainingen op te nemen. Zonder jouw duidelijke toestemming om deze te delen, blijven de locatiegegevens altijd op jouw telefoon staan.</string>
@@ -429,7 +429,7 @@
     <string name="workoutAvgFrequencyLong">Gemiddelde frequentie</string>
     <string name="workoutCurrentFrequency">Huidige frequentie</string>
     <string name="unitHertzLong">Hertz</string>
-    <string name="currentTimeStructure">%s %s</string>
+    <string name="currentTimeStructure">%1$s %2$s</string>
     <plurals name="importedWorkouts">
         <item quantity="one">1 training geïmporteerd</item>
         <item quantity="other">%d Trainingen geïmporteerd</item>

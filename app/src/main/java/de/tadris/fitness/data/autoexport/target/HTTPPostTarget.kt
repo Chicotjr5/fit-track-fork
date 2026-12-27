@@ -25,7 +25,6 @@ import androidx.work.Constraints
 import androidx.work.NetworkType
 import de.tadris.fitness.R
 import de.tadris.fitness.data.autoexport.source.ExportSource
-import org.apache.commons.io.IOUtils
 import org.json.JSONException
 import org.json.JSONObject
 import java.io.IOException
@@ -49,25 +48,28 @@ class HTTPPostTarget(
             .build()
 
     override fun exportFile(context: Context, file: ExportSource.ExportedFile) {
-        val input = context.contentResolver.openInputStream(Uri.fromFile(file.file))
-            ?: throw IOException("Source file not found")
-
         val client = URL(url).openConnection() as HttpURLConnection
-        client.requestMethod = "POST"
-        file.meta.forEach {
-            client.setRequestProperty(it.key, it.value)
-        }
-        if (!bearerToken.isNullOrBlank()) {
-            client.setRequestProperty("Authorization", "Bearer $bearerToken")
-        }
-        client.doOutput = true
-        val output = client.outputStream
-        IOUtils.copy(input, output)
-        input.close()
-        output.flush()
-        output.close()
-
         try {
+            client.connectTimeout = 15_000
+            client.readTimeout = 30_000
+            client.requestMethod = "POST"
+            file.meta.forEach {
+                client.setRequestProperty(it.key, it.value)
+            }
+            if (!bearerToken.isNullOrBlank()) {
+                client.setRequestProperty("Authorization", "Bearer $bearerToken")
+            }
+            client.doOutput = true
+
+            val input = context.contentResolver.openInputStream(Uri.fromFile(file.file))
+                ?: throw IOException("Source file not found")
+            input.use { src ->
+                client.outputStream.use { dst ->
+                    src.copyTo(dst)
+                    dst.flush()
+                }
+            }
+
             val responseCode = client.responseCode
             if (responseCode >= 400) {
                 throw IOException("HTTP POST failed with response code $responseCode")

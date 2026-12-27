@@ -18,7 +18,6 @@
  */
 package de.tadris.fitness.ui.dashboard
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -90,7 +89,7 @@ internal fun ThisWeekCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = stringResource(R.string.homeLast7DaysWorkouts).uppercase(),
+                    text = stringResource(R.string.homeLast7DaysWorkouts),
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -106,17 +105,17 @@ internal fun ThisWeekCard(
 
             Row(modifier = Modifier.fillMaxWidth()) {
                 SummaryStatColumn(
-                    label = "Distance",
+                    label = stringResource(R.string.workoutDistance),
                     value = distanceText,
                     modifier = Modifier.weight(1f),
                 )
                 SummaryStatColumn(
-                    label = "Time",
+                    label = stringResource(R.string.workoutDuration),
                     value = timeText,
                     modifier = Modifier.weight(1f),
                 )
                 SummaryStatColumn(
-                    label = "Workouts",
+                    label = stringResource(R.string.workoutCount),
                     value = workoutCount.toString(),
                     modifier = Modifier.weight(1f),
                 )
@@ -167,7 +166,7 @@ internal fun SummaryStatColumn(
 ) {
     Column(modifier = modifier) {
         Text(
-            text = label.uppercase(),
+            text = label,
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -189,7 +188,6 @@ internal fun SportTypeCard(
     Card(
         modifier = modifier,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHighest),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Column(modifier = Modifier.padding(10.dp)) {
             Surface(
@@ -212,11 +210,23 @@ internal fun SportTypeCard(
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Bold,
             )
-            Text(
-                text = "${workoutType.title} · ${count}×",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = workoutType.title,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f),
+                )
+                Text(
+                    text = "${count}×",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
     }
 }

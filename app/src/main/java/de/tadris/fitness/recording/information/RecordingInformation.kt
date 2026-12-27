@@ -19,7 +19,6 @@
 package de.tadris.fitness.recording.information
 
 import android.content.Context
-import android.preference.PreferenceManager
 import androidx.annotation.StringRes
 import de.tadris.fitness.Instance
 import de.tadris.fitness.recording.announcement.Announcement
@@ -27,7 +26,7 @@ import de.tadris.fitness.recording.event.AggregatedRecordingValuesEvent
 
 abstract class RecordingInformation(protected val context: Context) : Announcement {
 
-    override fun isAnnouncementEnabled() = PreferenceManager.getDefaultSharedPreferences(context)
+    override fun isAnnouncementEnabled() = context.getSharedPreferences("${context.packageName}_preferences", Context.MODE_PRIVATE)
         .getBoolean("announcement_$id", isEnabledByDefault)
 
     protected fun getString(@StringRes resId: Int) = context.getString(resId)

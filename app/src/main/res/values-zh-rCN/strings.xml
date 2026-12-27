@@ -28,9 +28,9 @@
     <string name="cancelDownloadConfirmation">想要取消正在进行的下载吗？</string>
     <string name="actionCancelDownload">取消下载</string>
     <string name="alreadyDownloading">文件已下载</string>
-    <string name="downloadMapConfirmation">要下载地图文件 \\\" %s \\\"吗？</string>
+    <string name="downloadMapConfirmation">要下载地图文件 \" %s \"吗？</string>
     <string name="actionDownloadMap">下载地图</string>
-    <string name="overwriteMapConfirmation">想要覆盖已有的地图文件 \\\"%s\\\"吗？</string>
+    <string name="overwriteMapConfirmation">想要覆盖已有的地图文件 \"%s\"吗？</string>
     <string name="downloadMapsSpecifyDirectory">请先指定离线地图目录</string>
     <string name="downloadMapsTitle">下载地图</string>
     <string name="editWorkoutType">编辑锻炼类型</string>
@@ -487,7 +487,7 @@
     <string name="askForCommentSummary">停止记录时请求输入备注</string>
     <string name="rainbow_warrior">彩虹战士</string>
     <string name="preferencesDebugTitle">调试</string>
-    <string name="currentTimeStructure">%s %s</string>
+    <string name="currentTimeStructure">%1$s %2$s</string>
     <string name="runningMigrations">正在运行迁移</string>
     <string name="bright_night">明亮的夜晚</string>
     <string name="exportTargetDirectory">目录</string>

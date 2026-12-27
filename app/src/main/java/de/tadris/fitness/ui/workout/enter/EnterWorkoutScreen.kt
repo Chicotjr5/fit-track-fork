@@ -384,11 +384,20 @@ private fun DurationNumberField(
     var tfv by remember {
         mutableStateOf(TextFieldValue(value.toString()))
     }
+    LaunchedEffect(value) {
+        val currentInt = tfv.text.toIntOrNull()
+        if (currentInt != null && currentInt != value) {
+            val s = value.toString()
+            tfv = TextFieldValue(s, TextRange(s.length))
+        }
+    }
     OutlinedTextField(
         value = tfv,
         onValueChange = { new ->
-            tfv = new
-            onValueChange(new.text.toIntOrNull() ?: 0)
+            val digits = new.text.filter { it.isDigit() }
+            val parsed = digits.toIntOrNull() ?: 0
+            tfv = if (digits == new.text) new else TextFieldValue(digits, TextRange(digits.length))
+            onValueChange(parsed)
         },
         label = { Text(label) },
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),

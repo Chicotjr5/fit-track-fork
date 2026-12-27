@@ -33,8 +33,8 @@ import de.tadris.fitness.util.ThemeUtils
 abstract class FitoTrackActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
         setTheme(Instance.getInstance(this).themes.defaultTheme)
+        super.onCreate(savedInstanceState)
         enableEdgeToEdge()
     }
 

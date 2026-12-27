@@ -62,7 +62,8 @@ class ServiceNotificationComponent(private val context: Context) : RecorderServi
 
     private fun updateNotification() {
         val notificationManager = NotificationManagerCompat.from(context)
-        if (ActivityCompat.checkSelfPermission(
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ActivityCompat.checkSelfPermission(
                 context,
                 Manifest.permission.POST_NOTIFICATIONS
             ) != PackageManager.PERMISSION_GRANTED
@@ -90,21 +91,22 @@ class ServiceNotificationComponent(private val context: Context) : RecorderServi
                 service.instance.userDateTimeUtils.formatTime(serviceStartTime)
             )
         }
-        val builder: Notification.Builder = Notification.Builder(context)
-            .setContentTitle(context.getText(R.string.trackerRunning))
-            .setContentText(contentText)
-            .setStyle(Notification.BigTextStyle().bigText(contentText))
-            .setSmallIcon(R.drawable.notification)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            NotificationHelper.createChannels(context)
-            builder.setChannelId(NotificationHelper.CHANNEL_WORKOUT)
-        }
+        NotificationHelper.createChannels(context)
+        val builder: Notification.Builder =
+            Notification.Builder(context, NotificationHelper.CHANNEL_WORKOUT)
+                .setContentTitle(context.getText(R.string.trackerRunning))
+                .setContentText(contentText)
+                .setStyle(Notification.BigTextStyle().bigText(contentText))
+                .setSmallIcon(R.drawable.notification)
 
         val recorderActivityIntent = Intent(context, MainActivity::class.java)
         recorderActivityIntent.setAction(RecordingConstants.RESUME_ACTION)
-        val flag =
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0
-        val pendingIntent = PendingIntent.getActivity(context, 0, recorderActivityIntent, flag)
+        val pendingIntent = PendingIntent.getActivity(
+            context,
+            0,
+            recorderActivityIntent,
+            PendingIntent.FLAG_IMMUTABLE
+        )
         builder.setContentIntent(pendingIntent)
 
         return builder.build()

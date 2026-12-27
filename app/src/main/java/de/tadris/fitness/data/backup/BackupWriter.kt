@@ -53,18 +53,20 @@ class BackupWriter(
         .disable(JsonGenerator.Feature.AUTO_CLOSE_TARGET)
         .build()
 
-    fun write(){
-        listener.onStatusChanged(0, context.getString(R.string.initialising))
-        writeVersionFile()
-        listener.onStatusChanged(0, context.getString(R.string.customWorkoutTypesTitle))
-        writeExtraData()
-        listener.onStatusChanged(0, context.getString(R.string.workouts))
-        writeWorkouts()
-        listener.onStatusChanged(100, context.getString(R.string.tabSteps))
-        writeSteps()
-        listener.onStatusChanged(100, context.getString(R.string.finished))
-        zipStream.close()
-        fileStream.close()
+    fun write() {
+        zipStream.use {
+            fileStream.use {
+                listener.onStatusChanged(0, context.getString(R.string.initialising))
+                writeVersionFile()
+                listener.onStatusChanged(0, context.getString(R.string.customWorkoutTypesTitle))
+                writeExtraData()
+                listener.onStatusChanged(0, context.getString(R.string.workouts))
+                writeWorkouts()
+                listener.onStatusChanged(100, context.getString(R.string.tabSteps))
+                writeSteps()
+                listener.onStatusChanged(100, context.getString(R.string.finished))
+            }
+        }
     }
 
     private fun writeVersionFile() {

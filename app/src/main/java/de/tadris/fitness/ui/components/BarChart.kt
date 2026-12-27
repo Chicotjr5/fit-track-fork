@@ -74,9 +74,9 @@ fun BarChart(
     val pillTextColor = MaterialTheme.colorScheme.onSurfaceVariant
     val textMeasurer = rememberTextMeasurer()
 
-    val maxValue by remember(entries, horizontal) {
+    val maxValue = remember(entries, horizontal) {
         val entriesMax = entries.maxOrNull() ?: 0
-        mutableFloatStateOf(maxOf(entriesMax, horizontal ?: 0).coerceAtLeast(1).toFloat())
+        maxOf(entriesMax, horizontal ?: 0).coerceAtLeast(1).toFloat()
     }
     var progress by remember { mutableFloatStateOf(if (animate) 0f else 1f) }
     LaunchedEffect(Unit) {
@@ -97,14 +97,30 @@ fun BarChart(
                 val slotWidth = size.width / entries.size.toFloat()
                 fun xToIndex(x: Float) = (x / slotWidth).toInt().coerceIn(0, entries.size - 1)
 
-                val down = awaitFirstDown()
-                selectedIndex = xToIndex(down.position.x)
+                val down = awaitFirstDown(requireUnconsumed = false)
+                val touchSlop = viewConfiguration.touchSlop
+                var isHorizontalDrag = false
+                var startX = down.position.x
+                var startY = down.position.y
 
                 do {
                     val event = awaitPointerEvent()
-                    event.changes.forEach { it.consume() }
-                    val position = event.changes.firstOrNull()?.position ?: continue
-                    selectedIndex = xToIndex(position.x)
+                    val change = event.changes.firstOrNull() ?: continue
+                    val dx = kotlin.math.abs(change.position.x - startX)
+                    val dy = kotlin.math.abs(change.position.y - startY)
+                    if (!isHorizontalDrag && (dx > touchSlop || dy > touchSlop)) {
+                        if (dy > dx) {
+                            selectedIndex = -1
+                            return@awaitEachGesture
+                        }
+                        isHorizontalDrag = true
+                    }
+                    if (isHorizontalDrag) {
+                        event.changes.forEach { it.consume() }
+                        selectedIndex = xToIndex(change.position.x)
+                    } else {
+                        selectedIndex = xToIndex(change.position.x)
+                    }
                 } while (event.changes.any { it.pressed })
 
                 selectedIndex = -1
@@ -185,7 +201,8 @@ fun BarChart(
                 val barHeight = (value.toFloat() / maxValue) * barAreaHeight * barProgress
                 val barCenterX = selectedIndex * slotWidth + slotWidth / 2
 
-                val pillLeft = (barCenterX - pillW / 2).coerceIn(0f, size.width - pillW)
+                val pillLeft = (barCenterX - pillW / 2)
+                    .coerceIn(0f, (size.width - pillW).coerceAtLeast(0f))
                 val barTop = barAreaHeight - barHeight
                 val pillTop = (barTop - pillH - 4.dp.toPx()).coerceAtLeast(0f)
 
@@ -213,7 +230,7 @@ fun BarChart(
             val fraction = if (labels.size == 1) 0f else index.toFloat() / (labels.size - 1)
             val xCenter = labelPadding + fraction * labelSpanWidth
             val x = (xCenter - measured.size.width / 2f)
-                .coerceIn(0f, size.width - measured.size.width)
+                .coerceIn(0f, (size.width - measured.size.width).coerceAtLeast(0f))
 
             drawText(
                 textMeasurer = textMeasurer,

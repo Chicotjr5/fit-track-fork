@@ -79,7 +79,7 @@
     <string name="day">Diena</string>
     <string name="workout_statistics">Treniruočių statistika</string>
     <string name="unlockPhoneStopWorkout">Atrakinkite telefoną, kad sustabdytumėte įrašymą</string>
-    <string name="currentTimeStructure">%s %s</string>
+    <string name="currentTimeStructure">%1$s %2$s</string>
     <string name="currentTime">Dabartinis laikas</string>
     <string name="pref_auto_timeout_title">Automatinio sustabdymo laikas</string>
     <string name="intervalAutoTimeoutTraining">Automatinis treniruotės sustabdymas</string>
@@ -268,9 +268,9 @@
     <string name="downloadFailed">Atsisiųsti nepavyko</string>
     <string name="downloadSuccess">Atsiųsta</string>
     <string name="alreadyDownloading">Failas jau yra siunčiamas</string>
-    <string name="downloadMapConfirmation">Atsisiųsti žemėlapio failą \\\"%s\\\"\?</string>
+    <string name="downloadMapConfirmation">Atsisiųsti žemėlapio failą \"%s\"?</string>
     <string name="actionDownloadMap">Atsisiųsti žemėlapį</string>
-    <string name="overwriteMapConfirmation">Perrašyti esamą \\\"%s\\\" žemėlapio failą\?</string>
+    <string name="overwriteMapConfirmation">Perrašyti esamą \"%s\" žemėlapio failą?</string>
     <string name="downloadMapsTitle">Atsisiųsti žemėlapius</string>
     <string name="pref_render_theme_style_info">Pasirinktos temos meniu nėra.</string>
     <string name="preferenceCategoryRenderThemeCategories">Kategorijos</string>

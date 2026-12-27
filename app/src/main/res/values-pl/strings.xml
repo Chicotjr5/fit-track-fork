@@ -371,9 +371,9 @@
     <string name="cancelDownloadConfirmation">Czy chcesz anulować aktualne pobieranie\?</string>
     <string name="actionCancelDownload">Anuluj pobieranie</string>
     <string name="alreadyDownloading">Plik jest już pobierany</string>
-    <string name="downloadMapConfirmation">Czy pobrać plik mapy „%s”\?</string>
+    <string name="downloadMapConfirmation">Czy pobrać plik mapy „%s”?</string>
     <string name="actionDownloadMap">Pobierz mapę</string>
-    <string name="overwriteMapConfirmation">Czy nadpisać istniejący plik mapy „%s”\?</string>
+    <string name="overwriteMapConfirmation">Czy nadpisać istniejący plik mapy „%s”?</string>
     <string name="downloadMapsSpecifyDirectory">Najpierw określ katalog dla map offline</string>
     <string name="downloadMapsTitle">Pobierz mapy</string>
     <string name="deleteWorkoutTypeConfirmation">Czy na pewno chcesz usunąć ten typ treningu\?</string>
@@ -425,7 +425,7 @@
     <string name="workoutTypeTrampolineJumping">Skoki na trampolinie</string>
     <string name="workoutTypeRopeSkipping">Skakanie na skakance</string>
     <string name="workoutTypeTreadmill">Bieżnia</string>
-    <string name="currentTimeStructure">%s %s</string>
+    <string name="currentTimeStructure">%1$s %2$s</string>
     <string name="unitHertzLong">Herc</string>
     <string name="workoutCurrentFrequency">Aktualna częstotliwość</string>
     <string name="workoutAvgFrequencyLong">Średnia częstotliwość</string>
